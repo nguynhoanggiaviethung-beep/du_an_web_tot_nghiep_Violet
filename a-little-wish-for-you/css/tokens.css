@@ -1,119 +1,222 @@
-@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=DM+Sans:ital,wght@0,400;0,600;0,700;1,400&family=Pixelify+Sans:wght@500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Silkscreen:wght@400;700&display=swap');
 
 :root {
-  --y2k-purple: #9b59b6;
-  --y2k-lavender: #d9c9eb;
-  --y2k-pink: #f3c9c5;
-  --y2k-butter: #f4d88d;
-  --paper-cream: #f7ebdd;
-  --ink-dark: #231f20;
+  /* Bảng màu Whimsical Y2K & Scrapbook */
+  --bg-vanilla: #FFF8EE;
+  --bg-sky: #DCEEFF;
+  --bg-periwinkle: #C8D2FF;
+  --bg-lavender: #DCC6FF;
+  --bg-peach-pink: #FFE0F2;
 
-  --win-bg: #ece9d8;
-  --win-gray: #c0c0c0;
-  --win-title-start: #6c5ce7;
-  --win-title-end: #a29bfe;
-  --win-border-light: #ffffff;
-  --win-border-dark: #808080;
-  --win-border-shadow: #404040;
+  --win-bg: #EDE7E1;
+  --win-gray: #D6D0C8;
+  --win-title-start: #7E6CE6;
+  --win-title-end: #B794F6;
+  --paper-cream: #FAF3E8;
+  --ink-dark: #2B252C;
+  --y2k-lavender: #D8C8FF;
+  --accent-plum: #5B2C6F;
 
-  --font-pixel: 'Pixelify Sans', sans-serif;
+  /* Font chữ hệ thống */
+  --font-pixel: 'Silkscreen', monospace;
+  --font-sans: 'DM Sans', sans-serif;
   --font-hand: 'Caveat', cursive;
-  --font-body: 'DM Sans', sans-serif;
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
-body {
-  font-family: var(--font-body);
-  color: var(--ink-dark);
+html, body {
   min-height: 100vh;
-  background: 
-    repeating-linear-gradient(90deg, rgba(255,255,255,0.08) 0px, rgba(255,255,255,0.08) 12px, transparent 12px, transparent 24px),
-    linear-gradient(180deg, #5f72bd 0%, #9b23ea 50%, #d9c9eb 100%);
-  background-attachment: fixed;
+  font-family: var(--font-sans);
+  color: var(--ink-dark);
   padding-bottom: 56px;
   overflow-x: hidden;
+  position: relative;
+
+  /* LỚP 1: Nền chuyển sắc pastel mộng mơ */
+  background:
+    radial-gradient(circle at 15% 18%, rgba(255, 248, 238, 0.92) 0%, transparent 45%),
+    radial-gradient(circle at 85% 22%, rgba(255, 214, 242, 0.78) 0%, transparent 48%),
+    radial-gradient(circle at 50% 88%, rgba(216, 200, 255, 0.85) 0%, transparent 55%),
+    linear-gradient(135deg, #FFF7EC 0%, #DCEEFF 32%, #D5C6FF 68%, #FCDDF2 100%);
+  background-attachment: fixed;
 }
 
+/* LỚP 2: Lưới ô ly vở học sinh + caro gingham mờ nhẹ */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(to right, rgba(138, 114, 214, 0.11) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(138, 114, 214, 0.11) 1px, transparent 1px),
+    radial-gradient(rgba(255, 255, 255, 0.85) 2px, transparent 2px);
+  background-size: 28px 28px, 28px 28px, 56px 56px;
+  background-position: 0 0, 0 0, 14px 14px;
+}
+
+/* LỚP 3: Mây kẹo bông bồng bềnh + Sao & bụi tiên chớp nháy lấp lánh */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-repeat: repeat;
+  background-size: 520px 380px;
+  animation: skyDrift 36s linear infinite;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='380' viewBox='0 0 520 380'%3E%3Cstyle%3E@keyframes cloudBob1%7B0%25,100%25%7Btransform:translate(0,0)%7D50%25%7Btransform:translate(18px,-10px)%7D%7D@keyframes cloudBob2%7B0%25,100%25%7Btransform:translate(0,0)%7D50%25%7Btransform:translate(-16px,9px)%7D%7D@keyframes twinkleA%7B0%25,100%25%7Bopacity:.95;transform:scale(1)%7D50%25%7Bopacity:.15;transform:scale(.55)%7D%7D@keyframes twinkleB%7B0%25,100%25%7Bopacity:.2;transform:scale(.6)%7D50%25%7Bopacity:1;transform:scale(1.15)%7D%7D.c1%7Banimation:cloudBob1 7s ease-in-out infinite%7D.c2%7Banimation:cloudBob2 9s ease-in-out infinite%7D.s1%7Btransform-box:fill-box;transform-origin:center;animation:twinkleA 2.4s ease-in-out infinite%7D.s2%7Btransform-box:fill-box;transform-origin:center;animation:twinkleB 3.1s ease-in-out infinite%7D.s3%7Btransform-box:fill-box;transform-origin:center;animation:twinkleA 1.9s ease-in-out infinite .8s%7D%3C/style%3E%3Cg fill='none'%3E%3C!-- Đám mây 1 nhấp nhô chậm --%3E%3Cpath class='c1' d='M62 96c0-14 11-25 25-25 4 0 8 1 12 3 5-13 18-21 33-21 20 0 36 16 36 36 0 2 0 4-1 6 11 3 18 13 18 24 0 14-11 25-25 25H70c-13 0-23-10-23-23 0-12 8-21 15-25z' fill='%23FFFFFF' fill-opacity='0.75'/%3E%3C!-- Đám mây 2 nhấp nhô ngược pha --%3E%3Cpath class='c2' d='M315 265c0-12 10-21 21-21 4 0 7 1 11 2 4-11 15-18 28-18 17 0 30 14 30 30 0 2 0 3-1 5 9 3 15 11 15 20 0 12-10 21-21 21h-75c-11 0-19-8-19-19 0-10 6-17 11-20z' fill='%23FFF8FE' fill-opacity='0.68'/%3E%3C!-- Các ngôi sao 4 cánh lấp lánh --%3E%3Cpath class='s1' d='M255 46 L260 60 L274 65 L260 70 L255 84 L250 70 L236 65 L250 60 Z' fill='%23FFFFFF'/%3E%3Cpath class='s2' d='M435 118 L439 128 L449 132 L439 136 L435 146 L431 136 L421 132 L431 128 Z' fill='%239F7AEA'/%3E%3Cpath class='s3' d='M138 238 L142 249 L153 253 L142 257 L138 268 L134 257 L123 253 L134 249 Z' fill='%23F472B6'/%3E%3Cpath class='s2' d='M52 315 L55 323 L63 326 L55 329 L52 337 L49 329 L41 326 L49 323 Z' fill='%23FFFFFF'/%3E%3Cpath class='s1' d='M472 308 L475 315 L482 318 L475 321 L472 328 L469 321 L462 318 L469 315 Z' fill='%23FBBF24' fill-opacity='0.8'/%3E%3C!-- Bụi tiên nhấp nháy --%3E%3Ccircle class='s2' cx='205' cy='165' r='3.5' fill='%23FFFFFF'/%3E%3Ccircle class='s3' cx='370' cy='58' r='3' fill='%23C084FC'/%3E%3Ccircle class='s1' cx='230' cy='325' r='3.5' fill='%23F9A8D4'/%3E%3Ccircle class='s3' cx='165' cy='45' r='2.5' fill='%23FFFFFF'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+@keyframes skyDrift {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 520px -380px;
+  }
+}
+
+/* Đảm bảo mọi cửa sổ và nội dung luôn nổi lên trên lớp mây & sao */
+main, header, section, .desktop-icons, .modal-backdrop {
+  position: relative;
+  z-index: 1;
+}
+
+/* --- KHUNG CỬA SỔ RETRO WINDOWS 98 / Y2K --- */
 .win-box {
   background: var(--win-bg);
-  border-top: 2px solid var(--win-border-light);
-  border-left: 2px solid var(--win-border-light);
-  border-right: 2px solid var(--win-border-shadow);
-  border-bottom: 2px solid var(--win-border-shadow);
-  box-shadow: 4px 4px 0px rgba(35, 31, 32, 0.25);
-}
-
-.win-inset {
-  background: var(--paper-cream);
-  border-top: 2px solid var(--win-border-dark);
-  border-left: 2px solid var(--win-border-dark);
-  border-right: 2px solid var(--win-border-light);
-  border-bottom: 2px solid var(--win-border-light);
+  border-top: 2px solid #FFFFFF;
+  border-left: 2px solid #FFFFFF;
+  border-right: 2px solid #5A5266;
+  border-bottom: 2px solid #5A5266;
+  box-shadow: 6px 8px 22px rgba(91, 44, 111, 0.16);
 }
 
 .win-titlebar {
   background: linear-gradient(90deg, var(--win-title-start), var(--win-title-end));
-  color: #ffffff;
+  color: #FFFFFF;
   font-family: var(--font-pixel);
-  font-size: 1rem;
+  font-size: 0.85rem;
   padding: 6px 10px;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
   user-select: none;
 }
 
-.win-controls { display: flex; gap: 4px; }
-
-.win-ctrl-btn {
-  width: 20px; height: 20px;
-  background: var(--win-gray);
-  border-top: 1.5px solid #fff; border-left: 1.5px solid #fff;
-  border-right: 1.5px solid #404040; border-bottom: 1.5px solid #404040;
-  font-family: var(--font-pixel); font-size: 12px; font-weight: bold;
-  display: flex; align-items: center; justify-content: center;
-  color: #000; cursor: pointer;
+.win-controls {
+  display: flex;
+  gap: 4px;
 }
 
-.btn-y2k {
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 10px 20px;
-  font-family: var(--font-pixel); font-size: 1.05rem; font-weight: 700;
-  text-decoration: none; color: var(--ink-dark);
+.win-ctrl-btn {
+  width: 20px;
+  height: 20px;
   background: var(--win-gray);
-  border-top: 2px solid #fff; border-left: 2px solid #fff;
-  border-right: 2px solid #404040; border-bottom: 2px solid #404040;
+  color: var(--ink-dark);
+  font-family: var(--font-pixel);
+  font-size: 0.75rem;
+  border-top: 2px solid #FFFFFF;
+  border-left: 2px solid #FFFFFF;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
 }
 
+.win-inset {
+  background: var(--paper-cream);
+  border-top: 2px solid #7C738A;
+  border-left: 2px solid #7C738A;
+  border-right: 2px solid #FFFFFF;
+  border-bottom: 2px solid #FFFFFF;
+}
+
+/* --- NÚT BẤM Y2K --- */
+.btn-y2k {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 16px;
+  font-family: var(--font-pixel);
+  font-size: 0.85rem;
+  color: var(--ink-dark);
+  background: var(--win-gray);
+  border-top: 2px solid #FFFFFF;
+  border-left: 2px solid #FFFFFF;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.1s ease, filter 0.15s ease;
+}
+
+.btn-y2k:hover {
+  filter: brightness(1.04);
+}
+
 .btn-y2k:active {
-  border-top: 2px solid #404040; border-left: 2px solid #404040;
-  border-right: 2px solid #fff; border-bottom: 2px solid #fff;
+  border-top: 2px solid #404040;
+  border-left: 2px solid #404040;
+  border-right: 2px solid #FFFFFF;
+  border-bottom: 2px solid #FFFFFF;
   transform: translate(1px, 1px);
 }
 
-.btn-y2k.primary { background: linear-gradient(135deg, #f4d88d 0%, #f3c9c5 100%); }
+.btn-y2k.primary {
+  background: linear-gradient(180deg, #FFE6D6 0%, #F7C8B8 100%);
+  font-weight: 700;
+}
 
+/* --- THANH TASKBAR DƯỚI ĐÁY --- */
 .taskbar {
-  position: fixed; bottom: 0; left: 0; right: 0; height: 42px;
-  background: var(--win-gray); border-top: 2px solid #fff;
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 0 10px; z-index: 100;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 40px;
+  background: var(--win-bg);
+  border-top: 2px solid #FFFFFF;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 8px;
+  z-index: 100;
+  box-shadow: 0 -2px 10px rgba(91, 44, 111, 0.08);
 }
 
 .start-btn {
-  display: flex; align-items: center; gap: 6px; padding: 4px 12px;
-  font-family: var(--font-pixel); font-weight: 700;
+  padding: 4px 12px;
+  font-family: var(--font-pixel);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink-dark);
   background: var(--win-gray);
-  border-top: 2px solid #fff; border-left: 2px solid #fff;
-  border-right: 2px solid #404040; border-bottom: 2px solid #404040;
-  text-decoration: none; color: #000;
+  border-top: 2px solid #FFFFFF;
+  border-left: 2px solid #FFFFFF;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
+  text-decoration: none;
 }
 
 .taskbar-tray {
-  padding: 4px 12px; font-family: var(--font-pixel); font-size: 0.85rem;
-  border-top: 1.5px solid #808080; border-left: 1.5px solid #808080;
-  border-right: 1.5px solid #fff; border-bottom: 1.5px solid #fff;
-  background: #dcdcdc;
+  padding: 4px 10px;
+  font-family: var(--font-pixel);
+  font-size: 0.78rem;
+  background: #E2DCE8;
+  border-top: 1px solid #7C738A;
+  border-left: 1px solid #7C738A;
+  border-right: 1px solid #FFFFFF;
+  border-bottom: 1px solid #FFFFFF;
 }
