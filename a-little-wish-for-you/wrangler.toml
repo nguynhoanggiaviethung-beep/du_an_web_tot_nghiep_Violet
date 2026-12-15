@@ -1,6 +1,10 @@
 name = "du-an-web-tot-nghiep-violet"
+main = "worker.js"
 compatibility_date = "2026-01-01"
-pages_build_output_dir = "."
+
+[assets]
+directory = "."
+binding = "ASSETS"
 
 [vars]
 ADMIN_PASSWORD = "VioletGraduation2026!"
