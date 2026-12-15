@@ -16,12 +16,12 @@
       background-attachment: fixed;
     }
 
-    /* Tắt lớp sao tĩnh cũ của tokens.css trên trang chủ để nhường chỗ cho kim tuyến động mượt hơn */
+    /* Tắt lớp sao tĩnh cũ của tokens.css trên trang chủ để nhường chỗ cho kim tuyến & sao băng động */
     body.home-bg::before {
       display: none;
     }
 
-    /* Lớp Canvas kim tuyến động & sao lấp lánh phủ lên nền */
+    /* Lớp Canvas kim tuyến động & mưa sao băng phủ lên nền */
     #glitter-canvas {
       position: fixed;
       inset: 0;
@@ -206,7 +206,7 @@
 </head>
 <body class="home-bg">
 
-  <!-- HIỆU ỨNG KIM TUYẾN ĐỘNG & SAO 4 CÁNH LẤP LÁNH -->
+  <!-- HIỆU ỨNG KIM TUYẾN ĐỘNG + MƯA SAO BĂNG TÍM PASTEL -->
   <canvas id="glitter-canvas" aria-hidden="true"></canvas>
 
   <!-- BỐ CỤC CHÍNH: SÁT TRÁI LÀ CÁC NÚT MÀN HÌNH CHỜ -->
@@ -313,15 +313,15 @@
       if (e.target.id === id) closeModal(id);
     }
 
-    // --- HIỆU ỨNG KIM TUYẾN ĐỘNG & SAO 4 CÁNH LẤP LÁNH ---
-    (function initGlitter() {
+    // --- HIỆU ỨNG KIM TUYẾN ĐỘNG + MƯA SAO BĂNG 5 CÁNH TÍM PASTEL ---
+    (function initMagicSky() {
       const canvas = document.getElementById('glitter-canvas');
       const ctx = canvas.getContext('2d');
       let width, height;
-      const particles = [];
 
-      // Bảng màu kim tuyến khớp với ảnh nền: vàng kem, trắng ngọc trai, tím pastel, hồng phấn
-      const colors = ['#FFF9D6', '#FFFFFF', '#F5D0FE', '#E9D5FF', '#FDE68A'];
+      const glitters = [];
+      const shootingStars = [];
+      const glitterColors = ['#FFF9D6', '#FFFFFF', '#F5D0FE', '#E9D5FF', '#FDE68A'];
 
       function resize() {
         width = canvas.width = window.innerWidth;
@@ -330,26 +330,53 @@
       window.addEventListener('resize', resize);
       resize();
 
-      function createParticle(randomX = true) {
-        const isStar = Math.random() < 0.24; // 24% là sao 4 cánh tia nhọn, 76% là hạt bụi kim tuyến tròn
+      // 1. Khởi tạo bụi kim tuyến & sao 4 cánh
+      function createGlitter() {
+        const isStar = Math.random() < 0.24;
         return {
-          x: randomX ? Math.random() * width : width * (0.65 + Math.random() * 0.2),
+          x: Math.random() * width,
           y: Math.random() * height,
-          size: isStar ? (4 + Math.random() * 7) : (1.1 + Math.random() * 2.4),
-          vx: -(0.18 + Math.random() * 0.45), // Trôi nhẹ từ phải sang trái theo luồng phép thuật
-          vy: -(0.08 + Math.random() * 0.28), // Bay bổng nhẹ lên trên
-          alpha: Math.random(),
+          size: isStar ? (4 + Math.random() * 6.5) : (1.1 + Math.random() * 2.2),
+          vx: -(0.18 + Math.random() * 0.42),
+          vy: -(0.08 + Math.random() * 0.24),
           twinkleSpeed: 0.015 + Math.random() * 0.03,
           phase: Math.random() * Math.PI * 2,
-          color: colors[Math.floor(Math.random() * colors.length)],
+          color: glitterColors[Math.floor(Math.random() * glitterColors.length)],
           isStar
         };
       }
 
-      // Tạo 95 hạt kim tuyến & sao lấp lánh phủ khắp màn hình
-      const count = Math.min(110, Math.floor((window.innerWidth * window.innerHeight) / 14000));
-      for (let i = 0; i < count; i++) {
-        particles.push(createParticle(true));
+      const glitterCount = Math.min(95, Math.floor((window.innerWidth * window.innerHeight) / 15000));
+      for (let i = 0; i < glitterCount; i++) {
+        glitters.push(createGlitter());
+      }
+
+      // 2. Khởi tạo sao băng 5 cánh đuôi vệt tím phát sáng (giống ảnh mẫu)
+      function createShootingStar(initial = false) {
+        // Góc rơi chéo khoảng 52 độ từ trên-trái xuống dưới-phải
+        const angle = (52 + (Math.random() * 6 - 3)) * (Math.PI / 180);
+        const speed = 2.4 + Math.random() * 2.2;
+        const tailLength = 150 + Math.random() * 140;
+        const startX = Math.random() * (width * 1.1) - width * 0.25;
+        const startY = initial ? (Math.random() * height) : (-60 - Math.random() * 220);
+
+        return {
+          x: startX,
+          y: startY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          angle,
+          tailLength,
+          starRadius: 8 + Math.random() * 5,
+          rotation: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.025,
+          alpha: 0.55 + Math.random() * 0.35
+        };
+      }
+
+      // Tạo 11 ngôi sao băng rơi liên tục theo nhịp
+      for (let i = 0; i < 11; i++) {
+        shootingStars.push(createShootingStar(true));
       }
 
       function drawFourPointStar(x, y, radius, color, alpha) {
@@ -372,16 +399,93 @@
         ctx.restore();
       }
 
+      // Vẽ ngôi sao 5 cánh bo tròn nhẹ ở đầu sao băng + vệt đuôi sáng tím lavender
+      function drawShootingStar(s) {
+        const tailX = s.x - Math.cos(s.angle) * s.tailLength;
+        const tailY = s.y - Math.sin(s.angle) * s.tailLength;
+
+        ctx.save();
+        ctx.globalAlpha = s.alpha;
+
+        // Vệt sáng đuôi sao băng (dải lụa tím neon mờ dần về phía đuôi)
+        const grad = ctx.createLinearGradient(s.x, s.y, tailX, tailY);
+        grad.addColorStop(0, 'rgba(248, 240, 255, 0.92)');
+        grad.addColorStop(0.25, 'rgba(204, 168, 255, 0.65)');
+        grad.addColorStop(0.65, 'rgba(155, 102, 245, 0.25)');
+        grad.addColorStop(1, 'rgba(139, 92, 246, 0)');
+
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = s.starRadius * 1.45;
+        ctx.lineCap = 'round';
+        ctx.shadowColor = '#B784FF';
+        ctx.shadowBlur = 16;
+
+        ctx.beginPath();
+        ctx.moveTo(s.x, s.y);
+        ctx.lineTo(tailX, tailY);
+        ctx.stroke();
+
+        // Lõi sáng trắng mảnh bên trong vệt đuôi
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.lineWidth = s.starRadius * 0.55;
+        ctx.beginPath();
+        ctx.moveTo(s.x, s.y);
+        ctx.lineTo(
+          s.x - Math.cos(s.angle) * (s.tailLength * 0.6),
+          s.y - Math.sin(s.angle) * (s.tailLength * 0.6)
+        );
+        ctx.stroke();
+
+        // Đầu ngôi sao 5 cánh trắng ánh tím phát sáng
+        ctx.translate(s.x, s.y);
+        ctx.rotate(s.rotation);
+        ctx.fillStyle = '#FBF7FF';
+        ctx.shadowColor = '#D8B4FE';
+        ctx.shadowBlur = 14;
+
+        ctx.beginPath();
+        const spikes = 5;
+        const outerR = s.starRadius;
+        const innerR = s.starRadius * 0.48;
+        for (let i = 0; i < spikes * 2; i++) {
+          const r = i % 2 === 0 ? outerR : innerR;
+          const currAngle = (i * Math.PI) / spikes - Math.PI / 2;
+          const px = Math.cos(currAngle) * r;
+          const py = Math.sin(currAngle) * r;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
+      }
+
       function animate() {
         ctx.clearRect(0, 0, width, height);
 
-        for (let i = 0; i < particles.length; i++) {
-          const p = particles[i];
+        // Vẽ lớp mưa sao băng tím pastel ở hậu cảnh trước
+        for (let i = 0; i < shootingStars.length; i++) {
+          const s = shootingStars[i];
+          s.x += s.vx;
+          s.y += s.vy;
+          s.rotation += s.rotSpeed;
+
+          drawShootingStar(s);
+
+          // Khi sao băng bay khuất khỏi màn hình thì tái tạo lại ở phía trên
+          if (s.y - s.tailLength > height + 40 || s.x - s.tailLength > width + 40) {
+            shootingStars[i] = createShootingStar(false);
+          }
+        }
+
+        // Vẽ lớp kim tuyến & sao 4 cánh lấp lánh phủ lên trên
+        for (let i = 0; i < glitters.length; i++) {
+          const p = glitters[i];
           p.x += p.vx;
           p.y += p.vy + Math.sin(p.phase * 0.5) * 0.12;
           p.phase += p.twinkleSpeed;
 
-          // Nhấp nháy mượt theo hàm sin
           const currentAlpha = 0.2 + 0.8 * ((Math.sin(p.phase) + 1) / 2);
 
           if (p.isStar) {
@@ -398,7 +502,6 @@
             ctx.restore();
           }
 
-          // Nếu hạt bay ra khỏi mép trái hoặc mép trên thì tái tạo lại mượt mà
           if (p.x < -20 || p.y < -20) {
             if (Math.random() < 0.5) {
               p.x = width + 10;
