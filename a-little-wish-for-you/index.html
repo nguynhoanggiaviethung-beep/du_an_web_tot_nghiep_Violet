@@ -16,12 +16,12 @@
       background-attachment: fixed;
     }
 
-    /* Tắt lớp sao tĩnh cũ của tokens.css trên trang chủ để nhường chỗ cho kim tuyến & sao băng động */
+    /* Tắt lớp sao tĩnh cũ của tokens.css trên trang chủ để nhường chỗ cho hiệu ứng động */
     body.home-bg::before {
       display: none;
     }
 
-    /* Lớp Canvas kim tuyến động & mưa sao băng phủ lên nền */
+    /* Lớp Canvas kim tuyến + sao băng + nốt nhạc động phủ lên nền */
     #glitter-canvas {
       position: fixed;
       inset: 0;
@@ -206,7 +206,7 @@
 </head>
 <body class="home-bg">
 
-  <!-- HIỆU ỨNG KIM TUYẾN ĐỘNG + MƯA SAO BĂNG TÍM PASTEL -->
+  <!-- HIỆU ỨNG KIM TUYẾN + MƯA SAO BĂNG + NỐT NHẠC CHUYỂN ĐỘNG -->
   <canvas id="glitter-canvas" aria-hidden="true"></canvas>
 
   <!-- BỐ CỤC CHÍNH: SÁT TRÁI LÀ CÁC NÚT MÀN HÌNH CHỜ -->
@@ -313,7 +313,7 @@
       if (e.target.id === id) closeModal(id);
     }
 
-    // --- HIỆU ỨNG KIM TUYẾN ĐỘNG + MƯA SAO BĂNG 5 CÁNH TÍM PASTEL ---
+    // --- HIỆU ỨNG KIM TUYẾN + MƯA SAO BĂNG + NỐT NHẠC CHUYỂN ĐỘNG ---
     (function initMagicSky() {
       const canvas = document.getElementById('glitter-canvas');
       const ctx = canvas.getContext('2d');
@@ -321,7 +321,11 @@
 
       const glitters = [];
       const shootingStars = [];
+      const musicNotes = [];
+
       const glitterColors = ['#FFF9D6', '#FFFFFF', '#F5D0FE', '#E9D5FF', '#FDE68A'];
+      const noteSymbols = ['♪', '♫', '♩', '♬', '𝄞'];
+      const noteColors = ['#F3E8FF', '#FFF5B8', '#E9D5FF', '#F5D0FE'];
 
       function resize() {
         width = canvas.width = window.innerWidth;
@@ -346,14 +350,13 @@
         };
       }
 
-      const glitterCount = Math.min(95, Math.floor((window.innerWidth * window.innerHeight) / 15000));
+      const glitterCount = Math.min(90, Math.floor((window.innerWidth * window.innerHeight) / 16000));
       for (let i = 0; i < glitterCount; i++) {
         glitters.push(createGlitter());
       }
 
-      // 2. Khởi tạo sao băng 5 cánh đuôi vệt tím phát sáng (giống ảnh mẫu)
+      // 2. Khởi tạo sao băng 5 cánh đuôi vệt tím phát sáng
       function createShootingStar(initial = false) {
-        // Góc rơi chéo khoảng 52 độ từ trên-trái xuống dưới-phải
         const angle = (52 + (Math.random() * 6 - 3)) * (Math.PI / 180);
         const speed = 2.4 + Math.random() * 2.2;
         const tailLength = 150 + Math.random() * 140;
@@ -374,9 +377,32 @@
         };
       }
 
-      // Tạo 11 ngôi sao băng rơi liên tục theo nhịp
-      for (let i = 0; i < 11; i++) {
+      for (let i = 0; i < 10; i++) {
         shootingStars.push(createShootingStar(true));
+      }
+
+      // 3. Khởi tạo các nốt nhạc bay bổng lắc lư từ dải đàn piano lên trên
+      function createMusicNote(initial = false) {
+        const symbol = noteSymbols[Math.floor(Math.random() * noteSymbols.length)];
+        const isTrebleClef = symbol === '𝄞';
+        return {
+          x: width * (0.08 + Math.random() * 0.84),
+          y: initial ? (height * (0.25 + Math.random() * 0.65)) : (height * (0.72 + Math.random() * 0.22)),
+          vy: -(0.32 + Math.random() * 0.45), // Bay lên nhẹ nhàng
+          swayAmp: 0.35 + Math.random() * 0.55, // Biên độ lắc ngang
+          swayFreq: 0.015 + Math.random() * 0.018,
+          phase: Math.random() * Math.PI * 2,
+          size: isTrebleClef ? (30 + Math.random() * 14) : (20 + Math.random() * 14),
+          symbol,
+          color: noteColors[Math.floor(Math.random() * noteColors.length)],
+          maxAlpha: 0.45 + Math.random() * 0.4,
+          life: initial ? Math.random() * 300 : 0,
+          maxLife: 380 + Math.random() * 240
+        };
+      }
+
+      for (let i = 0; i < 16; i++) {
+        musicNotes.push(createMusicNote(true));
       }
 
       function drawFourPointStar(x, y, radius, color, alpha) {
@@ -399,7 +425,6 @@
         ctx.restore();
       }
 
-      // Vẽ ngôi sao 5 cánh bo tròn nhẹ ở đầu sao băng + vệt đuôi sáng tím lavender
       function drawShootingStar(s) {
         const tailX = s.x - Math.cos(s.angle) * s.tailLength;
         const tailY = s.y - Math.sin(s.angle) * s.tailLength;
@@ -407,7 +432,6 @@
         ctx.save();
         ctx.globalAlpha = s.alpha;
 
-        // Vệt sáng đuôi sao băng (dải lụa tím neon mờ dần về phía đuôi)
         const grad = ctx.createLinearGradient(s.x, s.y, tailX, tailY);
         grad.addColorStop(0, 'rgba(248, 240, 255, 0.92)');
         grad.addColorStop(0.25, 'rgba(204, 168, 255, 0.65)');
@@ -425,7 +449,6 @@
         ctx.lineTo(tailX, tailY);
         ctx.stroke();
 
-        // Lõi sáng trắng mảnh bên trong vệt đuôi
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
         ctx.lineWidth = s.starRadius * 0.55;
         ctx.beginPath();
@@ -436,7 +459,6 @@
         );
         ctx.stroke();
 
-        // Đầu ngôi sao 5 cánh trắng ánh tím phát sáng
         ctx.translate(s.x, s.y);
         ctx.rotate(s.rotation);
         ctx.fillStyle = '#FBF7FF';
@@ -461,10 +483,26 @@
         ctx.restore();
       }
 
+      function drawMusicNote(n, alpha) {
+        ctx.save();
+        ctx.translate(n.x, n.y);
+        // Nghiêng nhẹ qua lại theo nhịp sóng sin
+        ctx.rotate(Math.sin(n.phase) * 0.18);
+        ctx.globalAlpha = alpha;
+        ctx.font = `${Math.round(n.size)}px Georgia, serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = n.color;
+        ctx.shadowColor = '#C084FC';
+        ctx.shadowBlur = 12;
+        ctx.fillText(n.symbol, 0, 0);
+        ctx.restore();
+      }
+
       function animate() {
         ctx.clearRect(0, 0, width, height);
 
-        // Vẽ lớp mưa sao băng tím pastel ở hậu cảnh trước
+        // Lớp 1: Mưa sao băng tím pastel
         for (let i = 0; i < shootingStars.length; i++) {
           const s = shootingStars[i];
           s.x += s.vx;
@@ -473,13 +511,32 @@
 
           drawShootingStar(s);
 
-          // Khi sao băng bay khuất khỏi màn hình thì tái tạo lại ở phía trên
           if (s.y - s.tailLength > height + 40 || s.x - s.tailLength > width + 40) {
             shootingStars[i] = createShootingStar(false);
           }
         }
 
-        // Vẽ lớp kim tuyến & sao 4 cánh lấp lánh phủ lên trên
+        // Lớp 2: Nốt nhạc bay bổng & nghiêng theo điệu nhạc
+        for (let i = 0; i < musicNotes.length; i++) {
+          const n = musicNotes[i];
+          n.life += 1;
+          n.phase += n.swayFreq;
+          n.y += n.vy;
+          n.x += Math.sin(n.phase) * n.swayAmp;
+
+          // Hiệu ứng hiện rõ dần lúc mới bay lên và tan mờ dần khi bay lên cao
+          const fadeIn = Math.min(1, n.life / 50);
+          const fadeOut = Math.max(0, 1 - Math.max(0, n.life - (n.maxLife - 80)) / 80);
+          const currentAlpha = n.maxAlpha * fadeIn * fadeOut;
+
+          drawMusicNote(n, currentAlpha);
+
+          if (n.life >= n.maxLife || n.y < -40) {
+            musicNotes[i] = createMusicNote(false);
+          }
+        }
+
+        // Lớp 3: Bụi kim tuyến & sao 4 cánh lấp lánh
         for (let i = 0; i < glitters.length; i++) {
           const p = glitters[i];
           p.x += p.vx;
