@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The_Wall.dir ✦ A Little Wish for You</title>
+  <link rel="stylesheet" href="css/tokens.css" />
+  <style>
+    .wall-wrapper {
+      max-width: 1180px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+
+    .wall-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--win-bg);
+      border-bottom: 2px solid #808080;
+    }
+
+    /* Nền bảng ghim Corkboard pha chút giấy Y2K */
+    .pinboard-surface {
+      padding: 28px 20px;
+      background-color: #f3e5d0;
+      background-image: 
+        radial-gradient(#d8c3a5 1.2px, transparent 1.2px),
+        radial-gradient(#e6d5bc 1.2px, #f3e5d0 1.2px);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+      min-height: 70vh;
+    }
+
+    /* Bố cục nhiều cột Masonry/Pinboard */
+    .pinboard-grid {
+      columns: 4 240px;
+      column-gap: 22px;
+    }
+
+    .pin-card {
+      break-inside: avoid;
+      background: #ffffff;
+      padding: 12px 12px 18px;
+      margin-bottom: 24px;
+      border: 1px solid #cbbba8;
+      box-shadow: 4px 6px 14px rgba(35, 31, 32, 0.16);
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .pin-card:nth-child(odd) { transform: rotate(-1.5deg); }
+    .pin-card:nth-child(even) { transform: rotate(1.8deg); }
+    .pin-card:nth-child(3n) { transform: rotate(-0.8deg); background: #fdfaff; }
+
+    .pin-card:hover {
+      transform: rotate(0deg) scale(1.03);
+      box-shadow: 6px 10px 20px rgba(108, 92, 231, 0.28);
+      z-index: 5;
+    }
+
+    /* Ghim bấm / Băng dính trang trí */
+    .pin-deco {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 20px;
+      filter: drop-shadow(1px 2px 2px rgba(0,0,0,0.3));
+      user-select: none;
+    }
+
+    .pin-card img {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      border: 1px solid #eee;
+      display: block;
+      margin-bottom: 10px;
+      background: #f7ebdd;
+    }
+
+    .pin-excerpt {
+      font-family: var(--font-hand);
+      font-size: 1.35rem;
+      line-height: 1.25;
+      color: var(--ink-dark);
+      margin-bottom: 8px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .pin-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: #666;
+      border-top: 1px dashed #ddd;
+      padding-top: 6px;
+    }
+
+    .wall-status {
+      text-align: center;
+      padding: 40px 16px;
+      font-family: var(--font-pixel);
+      font-size: 1rem;
+      color: #5b2c6f;
+    }
+
+    /* Cửa sổ Modal xem chi tiết thiệp */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(35, 31, 32, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-window {
+      max-width: 780px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-body {
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .modal-body img {
+      width: 100%;
+      border: 2px solid var(--ink-dark);
+      box-shadow: 4px 4px 0 rgba(0,0,0,0.15);
+    }
+
+    .modal-text-area {
+      background: #fff;
+      padding: 16px;
+      border: 1px solid #cbbba8;
+      max-height: 420px;
+      overflow-y: auto;
+    }
+
+    @media (max-width: 720px) {
+      .modal-body {
+        grid-template-columns: 1fr;
+      }
+      .pinboard-grid {
+        columns: 2 150px;
+        column-gap: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="wall-wrapper">
+    <section class="win-box">
+      <div class="win-titlebar">
+        <span>📌 C:\Graduation_2026\The_Wall (Public Approved Cards)</span>
+        <div class="win-controls">
+          <a href="index.html" class="win-ctrl-btn" style="text-decoration:none;">×</a>
+        </div>
+      </div>
+
+      <div class="wall-toolbar">
+        <div>
+          <strong style="font-family: var(--font-pixel); font-size: 1.1rem;">✨ Bảng Lưu Niệm Tốt Nghiệp</strong>
+          <p style="font-size: 0.85rem; color: #555;">Bấm vào từng tấm thiệp để phóng to và đọc trọn vẹn lời chúc.</p>
+        </div>
+        <a href="create.html" class="btn-y2k primary">🪄 Viết lời chúc của bạn</a>
+      </div>
+
+      <div class="win-inset pinboard-surface" style="margin: 6px;">
+        <div id="wallStatus" class="wall-status">⏳ Đang tải các tấm thiệp kỷ niệm...</div>
+        <div class="pinboard-grid" id="wallGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal xem chi tiết một thiệp -->
+  <div class="modal-backdrop" id="cardModal">
+    <div class="win-box modal-window">
+      <div class="win-titlebar">
+        <span id="modalTitle">💌 Card_Detail.png</span>
+        <div class="win-controls">
+          <button type="button" class="win-ctrl-btn" id="closeModalBtn">×</button>
+        </div>
+      </div>
+      <div class="win-inset modal-body" style="margin: 6px;">
+        <img id="modalImg" src="" alt="Graduation Card" />
+        <div class="modal-text-area">
+          <div style="font-family: var(--font-pixel); color: #6c5ce7; margin-bottom: 8px;" id="modalSender"></div>
+          <p id="modalMessage" style="white-space: pre-line; line-height: 1.6; font-size: 1rem;"></p>
+          <div id="modalIg" style="margin-top: 14px; font-size: 0.85rem; color: #888;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="taskbar">
+    <a href="index.html" class="start-btn">🏠 Home</a>
+    <div class="taskbar-tray">📌 Hiển thị các thiệp công khai đã được duyệt</div>
+  </footer>
+
+  <script>
+    const wallGrid = document.getElementById('wallGrid');
+    const wallStatus = document.getElementById('wallStatus');
+    const modal = document.getElementById('cardModal');
+
+    async function loadWallCards() {
+      try {
+        const res = await fetch('/api/cards');
+        if (!res.ok) throw new Error('Không thể tải dữ liệu');
+        const data = await res.json();
+        const pins = ['📌', '📍', '⭐', '💜', '✨'];
+        const cards = (data.cards || []).map((c, idx) => ({
+          ...c,
+          pin: pins[idx % pins.length]
+        }));
+        renderWall(cards);
+      } catch (err) {
+        wallStatus.textContent = '⚠️ Chưa có dữ liệu hoặc chưa kết nối Backend Cloudflare.';
+      }
+    }
+
+    function renderWall(cards) {
+      wallGrid.innerHTML = '';
+      if (cards.length === 0) {
+        wallStatus.style.display = 'block';
+        wallStatus.textContent = '🌱 Bảng ghim đang trống. Hãy là người đầu tiên gửi lời chúc nhé!';
+        return;
+      }
+
+      wallStatus.style.display = 'none';
+      cards.forEach(card => {
+        const el = document.createElement('article');
+        el.className = 'pin-card';
+        el.innerHTML = `
+          <div class="pin-deco">${card.pin || '📌'}</div>
+          ${card.image_url ? `<img src="${card.image_url}" alt="Thiệp chúc mừng" loading="lazy" />` : ''}
+          <p class="pin-excerpt">“${card.message}”</p>
+          <div class="pin-meta">
+            <strong>${card.sender_name || 'Ẩn danh'}</strong>
+            <span>${card.instagram_handle || '🎓 2026'}</span>
+          </div>
+        `;
+        el.addEventListener('click', () => openModal(card));
+        wallGrid.appendChild(el);
+      });
+    }
+
+    function openModal(card) {
+      document.getElementById('modalTitle').textContent = `💌 Từ: ${card.sender_name || 'Ẩn danh'}`;
+      const modalImg = document.getElementById('modalImg');
+      if (card.image_url) {
+        modalImg.src = card.image_url;
+        modalImg.style.display = 'block';
+      } else {
+        modalImg.style.display = 'none';
+      }
+      document.getElementById('modalSender').textContent = `Người gửi: ${card.sender_name || 'Ẩn danh'}`;
+      document.getElementById('modalMessage').textContent = card.message;
+      document.getElementById('modalIg').textContent = card.instagram_handle ? `Instagram: ${card.instagram_handle}` : '';
+      modal.classList.add('open');
+    }
+
+    document.getElementById('closeModalBtn').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.remove('open');
+    });
+
+    loadWallCards();
+  </script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+name = "a-little-wish-for-you"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "."
+
+[vars]
+# Đặt mật khẩu đăng nhập trang Admin của riêng bạn tại đây
+ADMIN_PASSWORD = "VioletGraduation2026!"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "graduation-wish-db"
+database_id = "7d7ebca2-2907-444a-8ac4-1d623ce2a6d0"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "graduation-cards"

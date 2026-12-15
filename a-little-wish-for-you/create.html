@@ -1,0 +1,153 @@
+<!-- Lưu vào file create.html -->
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create_Card.app ✦ A Little Wish for You</title>
+  <link rel="stylesheet" href="css/tokens.css" />
+  <style>
+    .creator-layout {
+      max-width: 1200px; margin: 16px auto; padding: 0 14px;
+      display: grid; grid-template-columns: 300px 1fr 310px; gap: 16px; align-items: start;
+    }
+    .panel-body { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+    .control-group label { display: block; font-family: var(--font-pixel); font-size: 0.9rem; margin-bottom: 6px; color: #4a235a; }
+    .y2k-input, .y2k-textarea, .y2k-select {
+      width: 100%; padding: 8px; font-family: var(--font-body); font-size: 0.9rem; background: #fff;
+      border-top: 2px solid #808080; border-left: 2px solid #808080; border-right: 2px solid #fff; border-bottom: 2px solid #fff;
+    }
+    .canvas-stage {
+      display: flex; flex-direction: column; align-items: center; padding: 16px;
+      background: repeating-conic-gradient(#e5dcf0 0% 25%, #f5f0fa 0% 50%) 50% / 20px 20px;
+    }
+    .canvas-wrapper {
+      width: 100%; max-width: 420px; aspect-ratio: 4 / 5;
+      box-shadow: 6px 8px 20px rgba(35, 31, 32, 0.35); border: 2px solid var(--ink-dark); background: #fff;
+    }
+    #wishCanvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+    .swatch-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .swatch-btn { height: 32px; border: 2px solid #404040; cursor: pointer; }
+    .swatch-btn.active { outline: 2px solid #8a4fff; outline-offset: 1px; }
+    .frame-grid, .sticker-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .item-btn {
+      padding: 6px; background: #fff; border: 1.5px solid #808080;
+      font-family: var(--font-pixel); font-size: 0.78rem; cursor: pointer; text-align: center;
+    }
+    .item-btn:hover, .item-btn.active { background: var(--y2k-lavender); border-color: #4a235a; }
+    .checkbox-row { display: flex; align-items: flex-start; gap: 8px; font-size: 0.85rem; line-height: 1.35; }
+    @media (max-width: 1024px) { .creator-layout { grid-template-columns: 1fr; } .canvas-wrapper { max-width: 360px; } }
+  </style>
+</head>
+<body>
+  <main class="creator-layout">
+    <section class="win-box">
+      <div class="win-titlebar"><span>🎨 Toolbox.dll</span><div class="win-controls"><span class="win-ctrl-btn">×</span></div></div>
+      <div class="win-inset panel-body" style="margin: 6px;">
+        <div class="control-group">
+          <label>1. Màu nền giấy</label>
+          <div class="swatch-grid" id="bgSwatches">
+            <button type="button" class="swatch-btn active" data-color="#F7EBDD" style="background:#F7EBDD"></button>
+            <button type="button" class="swatch-btn" data-color="#D9C9EB" style="background:#D9C9EB"></button>
+            <button type="button" class="swatch-btn" data-color="#F3C9C5" style="background:#F3C9C5"></button>
+            <button type="button" class="swatch-btn" data-color="#F4D88D" style="background:#F4D88D"></button>
+            <button type="button" class="swatch-btn" data-color="#B9CBB5" style="background:#B9CBB5"></button>
+          </div>
+        </div>
+        <div class="control-group">
+          <label>2. Thêm ảnh kỷ niệm (<span id="photoCount">0</span>/3)</label>
+          <input type="file" id="photoUpload" accept="image/*" class="y2k-input" />
+        </div>
+        <div class="control-group">
+          <label>3. Khung ảnh (Custom Frame)</label>
+          <div class="frame-grid" id="frameSelector">
+            <button type="button" class="item-btn active" data-frame="none">Không khung</button>
+            <button type="button" class="item-btn" data-frame="y2k-star">✦ Y2K Star</button>
+            <button type="button" class="item-btn" data-frame="retro-win">🪟 Win98 Box</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <label>4. Gắn Sticker</label>
+          <div class="sticker-grid" id="stickerSelector">
+            <button type="button" class="item-btn" data-sticker="💿">💿 Đĩa CD</button>
+            <button type="button" class="item-btn" data-sticker="✨">✨ Lấp lánh</button>
+            <button type="button" class="item-btn" data-sticker="🎓">🎓 Mũ TN</button>
+            <button type="button" class="item-btn" data-sticker="🦋">🦋 Bướm</button>
+            <button type="button" class="item-btn" data-sticker="💖">💖 Tim</button>
+            <button type="button" class="item-btn" data-sticker="🌸">🌸 Hoa</button>
+          </div>
+        </div>
+        <div class="control-group" style="border-top: 1px dashed #808080; padding-top: 10px;">
+          <label>Chỉnh phần tử đang chọn:</label>
+          <div style="display:flex; gap:6px; align-items:center; margin-bottom:6px;">
+            <span style="font-size:0.8rem;">Cỡ:</span>
+            <input type="range" id="scaleSlider" min="0.2" max="2.5" step="0.05" value="1" style="flex:1;" />
+          </div>
+          <div style="display:flex; gap:6px; align-items:center; margin-bottom:8px;">
+            <span style="font-size:0.8rem;">Xoay:</span>
+            <input type="range" id="rotateSlider" min="-180" max="180" step="5" value="0" style="flex:1;" />
+          </div>
+          <button type="button" id="deleteSelectedBtn" class="btn-y2k" style="padding:4px 10px; font-size:0.8rem; width:100%; justify-content:center;">🗑️ Xóa phần tử này</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="win-box">
+      <div class="win-titlebar">
+        <span>🖼️ Card_Canvas_1080x1350.png</span>
+        <div class="win-controls"><a href="index.html" class="win-ctrl-btn" style="text-decoration:none;">×</a></div>
+      </div>
+      <div class="win-inset canvas-stage" style="margin: 6px;">
+        <div class="canvas-wrapper"><canvas id="wishCanvas" width="1080" height="1350"></canvas></div>
+        <div style="margin-top: 12px;"><button type="button" id="downloadPngBtn" class="btn-y2k">💾 Tải PNG (1080×1350)</button></div>
+      </div>
+    </section>
+
+    <section class="win-box">
+      <div class="win-titlebar"><span>💌 Send_Wish.exe</span><div class="win-controls"><span class="win-ctrl-btn">×</span></div></div>
+      <form id="submitCardForm" class="win-inset panel-body" style="margin: 6px;">
+        <div class="control-group">
+          <label>Lời chúc tốt nghiệp * (Tối đa 1.000 ký tự)</label>
+          <textarea id="wishMessage" class="y2k-textarea" rows="5" maxlength="1000" placeholder="Viết lời chúc tại đây..." required></textarea>
+          <div style="text-align:right; font-size:0.75rem; color:#666;"><span id="charCount">0</span>/1000</div>
+        </div>
+        <div class="control-group">
+          <label>Font chữ</label>
+          <select id="fontSelector" class="y2k-select">
+            <option value="'Caveat', cursive">Viết tay (Caveat)</option>
+            <option value="'DM Sans', sans-serif">Hiện đại (DM Sans)</option>
+            <option value="'Pixelify Sans', sans-serif">Retro Pixel Y2K</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label>Tên người gửi</label>
+          <input type="text" id="senderName" class="y2k-input" placeholder="VD: Minh Anh" />
+          <label class="checkbox-row" style="margin-top:6px; font-family:var(--font-body);">
+            <input type="checkbox" id="displayAnonymously" /><span>Hiển thị ẩn danh</span>
+          </label>
+        </div>
+        <div class="control-group">
+          <label>Instagram Username</label>
+          <input type="text" id="instagramHandle" class="y2k-input" placeholder="@username" />
+        </div>
+        <div class="control-group">
+          <label>Chế độ hiển thị *</label>
+          <select id="visibilitySelect" class="y2k-select" required>
+            <option value="PUBLIC">🌍 Công khai (Lên The Wall sau khi duyệt)</option>
+            <option value="PRIVATE">🔒 Riêng tư (Chỉ chủ web xem được)</option>
+          </select>
+        </div>
+        <label class="checkbox-row"><input type="checkbox" id="allowStory" /><span>Cho phép chia sẻ thiệp này lên Story</span></label>
+        <label class="checkbox-row"><input type="checkbox" id="confirmRights" required /><span>Tôi xác nhận có quyền sử dụng nội dung và ảnh *</span></label>
+        <button type="submit" class="btn-y2k primary" style="width:100%; justify-content:center;">🚀 Gửi Thiệp Tốt Nghiệp</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="taskbar">
+    <a href="index.html" class="start-btn">🏠 Home</a>
+    <div class="taskbar-tray">Canvas: 1080 × 1350 px</div>
+  </footer>
+  <script src="js/creator.js"></script>
+</body>
+</html>
