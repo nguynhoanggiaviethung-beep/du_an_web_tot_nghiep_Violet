@@ -1,24 +1,19 @@
-@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Silkscreen:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Great+Vibes&family=Silkscreen:wght@400;700&display=swap');
 
 :root {
-  /* Bảng màu Whimsigoth Celestial & Y2K Musical Scrapbook */
-  --bg-deep-indigo: #1A0F33;
-  --bg-royal-purple: #3B1E6D;
-  --bg-velvet-violet: #5B2E91;
-
+  --bg-deep-indigo: #160A2C;
+  --bg-royal-purple: #381A68;
   --win-bg: #EDE7E1;
   --win-gray: #D6D0C8;
   --win-title-start: #5C38A8;
   --win-title-end: #9B6EF3;
   --paper-cream: #FAF3E8;
   --ink-dark: #2B252C;
-  --y2k-lavender: #D8C8FF;
-  --accent-plum: #4A1D7A;
 
-  /* Font chữ hệ thống */
   --font-pixel: 'Silkscreen', monospace;
   --font-sans: 'DM Sans', sans-serif;
   --font-hand: 'Caveat', cursive;
+  --font-script: 'Great Vibes', cursive;
 }
 
 * {
@@ -31,58 +26,33 @@ html, body {
   min-height: 100vh;
   font-family: var(--font-sans);
   color: var(--ink-dark);
-  padding-bottom: 56px;
+  padding-bottom: 52px;
   overflow-x: hidden;
   position: relative;
 
-  /* LỚP 1: Nền nhung tím ngân hà sâu thẳm tạo chiều sâu */
+  /* Nền nhung tím ngân hà sâu thẳm (không còn lưới ô ly) */
   background:
-    radial-gradient(circle at 22% 28%, rgba(132, 74, 214, 0.55) 0%, transparent 52%),
-    radial-gradient(circle at 78% 72%, rgba(158, 94, 232, 0.45) 0%, transparent 55%),
-    radial-gradient(circle at 50% 50%, #3A1C6B 0%, #231144 65%, #15092B 100%);
+    radial-gradient(circle at 22% 25%, rgba(138, 76, 224, 0.5) 0%, transparent 50%),
+    radial-gradient(circle at 82% 35%, rgba(192, 112, 245, 0.42) 0%, transparent 52%),
+    radial-gradient(circle at 50% 50%, #381A68 0%, #210F42 68%, #130726 100%);
   background-attachment: fixed;
 }
 
-/* LỚP 2: Kết cấu vải nhung dệt mịn + Lưới ô ly sổ tay mờ ảo */
+/* Lớp sao 4 cánh lấp lánh & bụi sao li ti toàn màn hình */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  background-image:
-    linear-gradient(to right, rgba(226, 204, 255, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(226, 204, 255, 0.08) 1px, transparent 1px),
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.02) 0px, rgba(255, 255, 255, 0.02) 2px, transparent 2px, transparent 4px);
-  background-size: 28px 28px, 28px 28px, 8px 8px;
-}
-
-/* LỚP 3: Dải xoáy mây tím LIỀN MẠCH + Dải phím Piano uốn lượn + Nốt nhạc & Sao lấp lánh */
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
   background-repeat: repeat;
-  background-size: 800px 600px;
-  animation: seamlessRiverDrift 42s linear infinite;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='600' viewBox='0 0 800 600'%3E%3Cdefs%3E%3Cfilter id='glow' x='-30%25' y='-30%25' width='160%25' height='160%25'%3E%3CfeGaussianBlur stdDeviation='5' result='blur'/%3E%3CfeComposite in='SourceGraphic' in2='blur' operator='over'/%3E%3C/filter%3E%3Cfilter id='softSilk' x='-15%25' y='-15%25' width='130%25' height='130%25'%3E%3CfeGaussianBlur stdDeviation='6'/%3E%3C/filter%3E%3ClinearGradient id='pianoRibbon' x1='0%25' y1='0%25' x2='100%25' y2='0%25'%3E%3Cstop offset='0%25' stop-color='%23FFFFFF' stop-opacity='0.88'/%3E%3Cstop offset='50%25' stop-color='%23F3E8FF' stop-opacity='0.95'/%3E%3Cstop offset='100%25' stop-color='%23E9D5FF' stop-opacity='0.88'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cstyle%3E@keyframes silkGlow%7B0%25,100%25%7Bopacity:.68%7D50%25%7Bopacity:.95%7D%7D@keyframes noteFloat%7B0%25,100%25%7Btransform:translateY(0) rotate(0deg)%7D50%25%7Btransform:translateY(-10px) rotate(6deg)%7D%7D@keyframes starTwinkle1%7B0%25,100%25%7Bopacity:1;transform:scale(1)%7D50%25%7Bopacity:.25;transform:scale(.65)%7D%7D@keyframes starTwinkle2%7B0%25,100%25%7Bopacity:.3;transform:scale(.7)%7D50%25%7Bopacity:1;transform:scale(1.18)%7D%7D.silk%7Banimation:silkGlow 7s ease-in-out infinite%7D.note%7Btransform-box:fill-box;transform-origin:center;animation:noteFloat 5.5s ease-in-out infinite%7D.st1%7Btransform-box:fill-box;transform-origin:center;animation:starTwinkle1 2.5s ease-in-out infinite%7D.st2%7Btransform-box:fill-box;transform-origin:center;animation:starTwinkle2 3.1s ease-in-out infinite%7D%3C/style%3E%3Cg fill='none'%3E%3C!-- 1. DẢI LỤA XOÁY TÍM NỐI LIỀN MẠCH TỪ MÉP TRÁI (x=0) SANG MÉP PHẢI (x=800) KHÔNG ĐỨT --%3E%3Cg class='silk' filter='url(%23softSilk)' stroke-linecap='round'%3E%3C!-- Dòng chảy chính nối y=140 -> y=140 --%3E%3Cpath d='M-40 140 C 120 40, 260 240, 400 140 C 540 40, 680 240, 840 140' stroke='%239D6BFF' stroke-width='22' stroke-opacity='0.52'/%3E%3Cpath d='M-40 165 C 120 65, 260 265, 400 165 C 540 65, 680 265, 840 165' stroke='%23C4B5FD' stroke-width='9' stroke-opacity='0.42'/%3E%3C!-- Nhánh xoắn ốc mọc liền từ dòng chảy trên --%3E%3Cpath d='M210 132 c 25 -45, 85 -45, 95 0 c 8 36, -32 62, -62 46 c -22 -12, -24 -44, -2 -54 c 16 -7, 32 6, 26 22' stroke='%23A78BFA' stroke-width='13' stroke-opacity='0.55'/%3E%3C!-- Dòng chảy thứ 2 nối y=470 -> y=470 --%3E%3Cpath d='M-40 470 C 140 570, 280 370, 420 470 C 560 570, 680 370, 840 470' stroke='%238B5CF6' stroke-width='20' stroke-opacity='0.5'/%3E%3Cpath d='M560 475 c 22 44, 82 44, 92 -2 c 8 -34, -30 -58, -58 -42 c -20 12, -22 42, -2 50 c 14 6, 28 -6, 22 -20' stroke='%23B794F6' stroke-width='12' stroke-opacity='0.52'/%3E%3C/g%3E%3C!-- 2. ĐĨA CD / VÒNG TRÒN ÂM NHẠC Y2K MỜ Ở HẬU CẢNH --%3E%3Cg transform='translate(570, 320)' opacity='0.28'%3E%3Ccircle cx='0' cy='0' r='115' stroke='%23E9D5FF' stroke-width='3'/%3E%3Ccircle cx='0' cy='0' r='96' stroke='%23C084FC' stroke-width='10' stroke-dasharray='24 12'/%3E%3Ccircle cx='0' cy='0' r='68' stroke='%23FFFFFF' stroke-width='2'/%3E%3Ccircle cx='0' cy='0' r='32' stroke='%23E9D5FF' stroke-width='6'/%3E%3Ccircle cx='0' cy='0' r='14' fill='%231A0F33' stroke='%23FFFFFF' stroke-width='2'/%3E%3C/g%3E%3C!-- 3. DẢI PHÍM PIANO UỐN LƯỢN 3D NỐI LIỀN MẠCH (y=330 -> y=330) --%3E%3Cg opacity='0.82'%3E%3C!-- Bóng đổ tím đậm tạo độ nổi 3D cho dải đàn --%3E%3Cpath d='M-20 342 C 130 230, 260 435, 400 335 C 540 235, 670 435, 820 342' stroke='%23240E4A' stroke-width='46' stroke-linecap='round'/%3E%3C!-- Thân dải phím trắng ngà --%3E%3Cpath d='M-20 330 C 130 218, 260 423, 400 323 C 540 223, 670 423, 820 330' stroke='url(%23pianoRibbon)' stroke-width='42' stroke-linecap='round'/%3E%3C!-- Khe chia các phím trắng --%3E%3Cpath d='M-20 330 C 130 218, 260 423, 400 323 C 540 223, 670 423, 820 330' stroke='%234C1D95' stroke-width='40' stroke-dasharray='2 16'/%3E%3C!-- Các phím đen nhóm 2 - 3 dọc theo đường cong --%3E%3Cpath d='M10 307 C 135 215, 255 408, 390 315 C 525 222, 655 408, 790 322' stroke='%23231042' stroke-width='22' stroke-dasharray='9 9 9 27 9 9 9 9 9 27'/%3E%3C/g%3E%3C!-- 4. KHÓA SOL & CÁC NỐT NHẠC BAY BỔNG --%3E%3Cg class='note' fill='%23F5E8FF' fill-opacity='0.82'%3E%3C!-- Khóa Sol --%3E%3Ctext x='115' y='265' font-family='serif' font-size='78' fill='%23F3E8FF'%3E%F0%9D%84%9E%3C/text%3E%3C!-- Nốt móc đơn & móc kép --%3E%3Ctext x='275' y='245' font-family='serif' font-size='44' fill='%23E9D5FF'%3E%E2%99%AB%3C/text%3E%3Ctext x='475' y='240' font-family='serif' font-size='52' fill='%23FFF5B8'%3E%E2%99%AA%3C/text%3E%3Ctext x='660' y='275' font-family='serif' font-size='46' fill='%23E9D5FF'%3E%E2%99%AB%3C/text%3E%3Ctext x='360' y='430' font-family='serif' font-size='38' fill='%23DDD6FE'%3E%E2%99%AA%3C/text%3E%3C/g%3E%3C!-- 5. MÂY PASTEL MỜ & SAO 4 CÁNH LẤP LÁNH --%3E%3Cpath d='M65 82c0-10 8-18 18-18 3 0 6 1 9 2 4-9 13-15 24-15 15 0 26 12 26 26 0 2 0 3-1 4 8 2 13 9 13 17 0 10-8 18-18 18H71c-9 0-16-7-16-16 0-8 5-14 10-18z' fill='%23E9D8FD' fill-opacity='0.22'/%3E%3Cg filter='url(%23glow)'%3E%3Cpath class='st1' d='M435 55 L439 76 L460 80 L439 84 L435 105 L431 84 L410 80 L431 76 Z' fill='%23FFF5B8'/%3E%3Cpath class='st2' d='M165 415 L169 437 L191 441 L169 445 L165 467 L161 445 L139 441 L161 437 Z' fill='%23FEF08A'/%3E%3Cpath class='st1' d='M715 145 L718 162 L735 165 L718 168 L715 185 L712 168 L695 165 L712 162 Z' fill='%23FFFFFF'/%3E%3Cpath class='st2' d='M645 505 L648 522 L665 525 L648 528 L645 545 L642 528 L625 525 L642 522 Z' fill='%23F3E8FF'/%3E%3Cpath class='st1' d='M335 90 L337 102 L349 104 L337 106 L335 118 L333 106 L321 104 L333 102 Z' fill='%23FDE68A'/%3E%3C/g%3E%3C!-- Bụi sao li ti --%3E%3Ccircle class='st2' cx='95' cy='190' r='2.5' fill='%23FFFBEB'/%3E%3Ccircle class='st1' cx='535' cy='110' r='2.2' fill='%23FEF08A'/%3E%3Ccircle class='st2' cx='265' cy='520' r='2.6' fill='%23FFFFFF'/%3E%3Ccircle class='st1' cx='755' cy='425' r='2.2' fill='%23FFF5B8'/%3E%3Ccircle class='st2' cx='45' cy='535' r='2' fill='%23E9D5FF'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 600px 600px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600' viewBox='0 0 600 600'%3E%3Cdefs%3E%3Cfilter id='g'%3E%3CfeGaussianBlur stdDeviation='3' result='b'/%3E%3CfeComposite in='SourceGraphic' in2='b' operator='over'/%3E%3C/filter%3E%3C/defs%3E%3Cstyle%3E@keyframes tw1%7B0%25,100%25%7Bopacity:1;transform:scale(1)%7D50%25%7Bopacity:.2;transform:scale(.6)%7D%7D@keyframes tw2%7B0%25,100%25%7Bopacity:.25;transform:scale(.65)%7D50%25%7Bopacity:1;transform:scale(1.15)%7D%7D.s1%7Btransform-box:fill-box;transform-origin:center;animation:tw1 2.6s ease-in-out infinite%7D.s2%7Btransform-box:fill-box;transform-origin:center;animation:tw2 3.3s ease-in-out infinite%7D%3C/style%3E%3Cg filter='url(%23g)'%3E%3Cpath class='s1' d='M120 70 L123 88 L141 91 L123 94 L120 112 L117 94 L99 91 L117 88 Z' fill='%23FFF5B8'/%3E%3Cpath class='s2' d='M460 130 L463 146 L479 149 L463 152 L460 168 L457 152 L441 149 L457 146 Z' fill='%23FFFFFF'/%3E%3Cpath class='s1' d='M280 390 L283 408 L301 411 L283 414 L280 432 L277 414 L259 411 L277 408 Z' fill='%23FEF08A'/%3E%3Cpath class='s2' d='M520 470 L522 484 L536 486 L522 488 L520 502 L518 488 L504 486 L518 484 Z' fill='%23F3E8FF'/%3E%3Cpath class='s1' d='M80 490 L82 502 L94 504 L82 506 L80 518 L78 506 L66 504 L78 502 Z' fill='%23FFF5B8'/%3E%3C/g%3E%3Ccircle class='s2' cx='210' cy='210' r='2.2' fill='%23FFFBEB'/%3E%3Ccircle class='s1' cx='390' cy='260' r='2.5' fill='%23FEF08A'/%3E%3Ccircle class='s2' cx='160' cy='340' r='2' fill='%23FFFFFF'/%3E%3Ccircle class='s1' cx='510' cy='310' r='2.4' fill='%23E9D5FF'/%3E%3C/svg%3E");
 }
 
-@keyframes seamlessRiverDrift {
-  0% {
-    background-position: 0 0;
-  }
-  100% {
-    background-position: -800px 0;
-  }
-}
-
-/* Đảm bảo mọi cửa sổ và nội dung luôn nổi lên trên lớp nền */
-main, header, section, .desktop-icons, .modal-backdrop {
+main, header, section, .desktop-sidebar, .modal-backdrop {
   position: relative;
-  z-index: 1;
+  z-index: 2;
 }
 
 /* --- KHUNG CỬA SỔ RETRO WINDOWS 98 / Y2K --- */
@@ -92,25 +62,20 @@ main, header, section, .desktop-icons, .modal-backdrop {
   border-left: 2px solid #FFFFFF;
   border-right: 2px solid #432B66;
   border-bottom: 2px solid #432B66;
-  box-shadow: 0 10px 30px rgba(15, 6, 32, 0.55);
+  box-shadow: 0 12px 32px rgba(12, 4, 28, 0.55);
 }
 
 .win-titlebar {
   background: linear-gradient(90deg, var(--win-title-start), var(--win-title-end));
   color: #FFFFFF;
   font-family: var(--font-pixel);
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   padding: 6px 10px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
   user-select: none;
-}
-
-.win-controls {
-  display: flex;
-  gap: 4px;
 }
 
 .win-ctrl-btn {
@@ -158,10 +123,7 @@ main, header, section, .desktop-icons, .modal-backdrop {
   transition: transform 0.1s ease, filter 0.15s ease;
 }
 
-.btn-y2k:hover {
-  filter: brightness(1.04);
-}
-
+.btn-y2k:hover { filter: brightness(1.05); }
 .btn-y2k:active {
   border-top: 2px solid #404040;
   border-left: 2px solid #404040;
@@ -189,7 +151,7 @@ main, header, section, .desktop-icons, .modal-backdrop {
   align-items: center;
   padding: 0 8px;
   z-index: 100;
-  box-shadow: 0 -4px 16px rgba(15, 6, 32, 0.35);
+  box-shadow: 0 -4px 16px rgba(12, 4, 28, 0.35);
 }
 
 .start-btn {
