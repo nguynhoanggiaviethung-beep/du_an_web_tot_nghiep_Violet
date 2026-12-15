@@ -178,3 +178,17 @@ main, header, section, .desktop-sidebar, .modal-backdrop {
   border-right: 1px solid #FFFFFF;
   border-bottom: 1px solid #FFFFFF;
 }
+
+/* Khai báo Font Pixel Việt hóa nằm trực tiếp trong thư mục assets/ */
+@font-face {
+  font-family: 'DearPix';
+  src: url('../assets/font pixel.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-pixel: 'DearPix', monospace;
+  /* ... các dòng biến màu sắc và font khác của bạn trong tokens.css giữ nguyên bên dưới ... */
+}
