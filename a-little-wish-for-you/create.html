@@ -6,17 +6,29 @@
   <title>Viết Thiệp Tốt Nghiệp — Make a Little Wish</title>
   <link rel="stylesheet" href="css/tokens.css" />
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     .creator-container {
+      width: 100%;
       max-width: 1120px;
       margin: 24px auto 84px;
-      padding: 0 16px;
+      padding: 0 20px;
     }
 
     .creator-grid {
       display: grid;
-      grid-template-columns: 1fr 1.12fr;
-      gap: 20px;
+      grid-template-columns: 410px minmax(0, 1fr); /* Đã mở rộng cột xem trước bự hơn */
+      gap: 22px;
       align-items: start;
+      width: 100%;
+    }
+
+    /* Chống tràn layout cho các phần tử con trong Grid */
+    .creator-grid > section {
+      min-width: 0;
+      width: 100%;
     }
 
     /* Cột trái: Khung xem trước thiệp */
@@ -26,25 +38,24 @@
     }
 
     .preview-stage {
-      padding: 18px;
+      padding: 12px; /* Thu gọn lề ngoài để thiệp nằm sát viền */
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 460px;
+      min-height: 440px;
       background-image: radial-gradient(rgba(91, 44, 111, 0.14) 1px, transparent 1px);
       background-size: 16px 16px;
     }
 
     .card-mockup {
       width: 100%;
-      max-width: 340px;
+      max-width: 100%; /* Bung hết chiều ngang khung xem trước */
       background: #FFFDF9;
-      padding: 14px 14px 20px;
+      padding: 10px 10px 16px;
       border: 1px solid #D6C8E8;
       box-shadow: 0 10px 26px rgba(35, 17, 68, 0.22);
       border-radius: 4px;
-      transition: background 0.25s ease;
     }
 
     #preview-canvas {
@@ -57,47 +68,51 @@
     }
 
     .card-caption-preview {
-      margin-top: 14px;
+      margin-top: 12px;
       text-align: center;
     }
 
     .preview-msg {
       font-family: var(--font-hand);
-      font-size: 1.45rem;
+      font-size: 1.4rem;
       line-height: 1.35;
       color: var(--ink-dark);
       word-break: break-word;
-      min-height: 42px;
+      min-height: 40px;
     }
 
     .preview-sender {
       margin-top: 8px;
       font-family: var(--font-pixel);
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: #6B46C1;
     }
 
     /* Cột phải: Form tùy chỉnh */
     .form-body {
-      padding: 18px 22px 24px 18px;
+      padding: 18px 20px 22px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 15px;
+      min-width: 0;
     }
 
     .form-group {
       display: flex;
       flex-direction: column;
       gap: 7px;
+      min-width: 0;
     }
 
     .form-label {
       font-family: var(--font-pixel);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: #3B1E6D;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     /* Nút chọn ảnh đồng bộ style Y2K */
@@ -120,7 +135,7 @@
       border: 1px dashed #9F7AEA;
       border-radius: 4px;
       flex: 1;
-      min-width: 160px;
+      min-width: 140px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -131,10 +146,13 @@
       display: flex;
       align-items: center;
       gap: 6px;
+      width: 100%;
+      max-width: 100%;
       background: #F8F4FC;
       border: 1px solid #D8C8FF;
       border-radius: 6px;
       padding: 6px;
+      overflow: hidden;
     }
 
     .carousel-nav-btn {
@@ -143,6 +161,9 @@
       flex-shrink: 0;
       padding: 0;
       font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .bg-selector-track {
@@ -151,6 +172,7 @@
       overflow-x: auto;
       scroll-behavior: smooth;
       flex: 1;
+      min-width: 0;
       scrollbar-width: none;
     }
 
@@ -159,7 +181,7 @@
     }
 
     .bg-option-btn {
-      flex: 0 0 68px;
+      flex: 0 0 66px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -198,8 +220,9 @@
     /* Hàng chọn 5 hình dáng khung */
     .shape-selector-row {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 8px;
+      width: 100%;
     }
 
     .shape-btn {
@@ -214,7 +237,7 @@
       border-radius: 6px;
       cursor: pointer;
       font-family: var(--font-pixel);
-      font-size: 0.66rem;
+      font-size: 0.64rem;
       color: var(--ink-dark);
       transition: all 0.15s ease;
     }
@@ -231,7 +254,7 @@
     }
 
     .shape-icon {
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       line-height: 1;
     }
 
@@ -258,7 +281,7 @@
 
     textarea.input-y2k {
       resize: vertical;
-      min-height: 92px;
+      min-height: 88px;
       line-height: 1.5;
     }
 
@@ -275,6 +298,7 @@
 
     .photo-adjust-bar input[type="range"] {
       flex: 1;
+      min-width: 0;
       accent-color: #6B46C1;
     }
 
@@ -325,13 +349,13 @@
 
     @media (max-width: 860px) {
       .creator-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
       .preview-pane {
         position: static;
       }
       .shape-selector-row {
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
       }
     }
   </style>
@@ -383,7 +407,6 @@
               <span class="file-name-badge" id="file-name-label">Chưa chọn ảnh (đang dùng ảnh mẫu)</span>
             </div>
 
-            <!-- Thanh thu phóng ảnh cho khớp khung -->
             <div class="photo-adjust-bar">
               <span>🔍 Thu phóng ảnh:</span>
               <input type="range" id="photo-zoom" min="0.6" max="2.2" step="0.05" value="1" />

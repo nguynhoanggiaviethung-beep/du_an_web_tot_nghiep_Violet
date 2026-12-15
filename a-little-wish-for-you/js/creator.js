@@ -55,7 +55,6 @@ function initBgSelector() {
     const fallbackDiv = document.createElement('div');
     fallbackDiv.style.cssText = `display:none; width:100%; height:38px; border-radius:4px; background:${bg.fallbackColor};`;
 
-    // Tự động thử đuôi .jpg, .jpeg hoặc .webp nếu file gốc không phải .png
     let extStep = 0;
     img.onerror = () => {
       extStep++;
@@ -132,7 +131,7 @@ function initShapeSelector() {
   });
 }
 
-// Tạo ảnh mẫu mặc định để khung preview luôn đẹp ngay khi mới mở trang
+// Tạo ảnh mẫu mặc định
 function createPlaceholderPhoto() {
   const tempCanvas = document.createElement('canvas');
   tempCanvas.width = 600;
@@ -161,38 +160,43 @@ function createPlaceholderPhoto() {
   img.src = tempCanvas.toDataURL();
 }
 
-// Vẽ đường dẫn hình học (Path) cho 5 kiểu khung
+// Vẽ đường dẫn hình học (Path) TO RÕ GẦN SÁT VIỀN cho 5 kiểu khung
 function traceFrameShapePath(c, shape, w, h) {
   const cx = w / 2;
   const cy = h / 2;
   c.beginPath();
 
   if (shape === 'rect') {
-    const rw = w * 0.72;
-    const rh = h * 0.76;
+    // Khung hình chữ nhật mở rộng sát viền (84% rộng x 88% cao)
+    const rw = w * 0.84;
+    const rh = h * 0.88;
     const x = cx - rw / 2;
     const y = cy - rh / 2;
-    c.roundRect(x, y, rw, rh, 28);
+    c.roundRect(x, y, rw, rh, 26);
   } else if (shape === 'square') {
-    const size = w * 0.74;
+    // Khung hình vuông lớn (85% chiều rộng)
+    const size = w * 0.85;
     const x = cx - size / 2;
     const y = cy - size / 2;
     c.roundRect(x, y, size, size, 24);
   } else if (shape === 'circle') {
-    const r = w * 0.37;
+    // Khung hình tròn lớn (bán kính 43.5% chiều rộng -> đường kính 87%)
+    const r = w * 0.435;
     c.arc(cx, cy, r, 0, Math.PI * 2);
   } else if (shape === 'heart') {
-    const scale = w * 0.0235;
-    const topY = cy - 6.2 * scale;
-    c.moveTo(cx, topY + 3.2 * scale);
-    c.bezierCurveTo(cx, topY, cx - 7.5 * scale, topY, cx - 7.5 * scale, topY + 5.2 * scale);
-    c.bezierCurveTo(cx - 7.5 * scale, topY + 10.2 * scale, cx, topY + 14.2 * scale, cx, topY + 17.5 * scale);
-    c.bezierCurveTo(cx, topY + 14.2 * scale, cx + 7.5 * scale, topY + 10.2 * scale, cx + 7.5 * scale, topY + 5.2 * scale);
-    c.bezierCurveTo(cx + 7.5 * scale, topY, cx, topY, cx, topY + 3.2 * scale);
+    // Khung trái tim phóng to gần sát hai mép ngang (rộng ~88% canvas)
+    const scale = w * 0.0585;
+    const topY = cy - 9.2 * scale;
+    c.moveTo(cx, topY + 3.4 * scale);
+    c.bezierCurveTo(cx, topY, cx - 7.5 * scale, topY, cx - 7.5 * scale, topY + 5.4 * scale);
+    c.bezierCurveTo(cx - 7.5 * scale, topY + 10.6 * scale, cx, topY + 14.8 * scale, cx, topY + 18.2 * scale);
+    c.bezierCurveTo(cx, topY + 14.8 * scale, cx + 7.5 * scale, topY + 10.6 * scale, cx + 7.5 * scale, topY + 5.4 * scale);
+    c.bezierCurveTo(cx + 7.5 * scale, topY, cx, topY, cx, topY + 3.4 * scale);
   } else if (shape === 'flower') {
+    // Khung bông hoa 6 cánh nở to gần sát viền (~88% chiều rộng)
     const petals = 6;
-    const baseR = w * 0.31;
-    const lobeAmp = w * 0.068;
+    const baseR = w * 0.375;
+    const lobeAmp = w * 0.072;
     const steps = 180;
     for (let i = 0; i <= steps; i++) {
       const theta = (i / steps) * Math.PI * 2;
@@ -238,7 +242,7 @@ function renderCanvas() {
   // 2. Đổ bóng nhẹ phía dưới lỗ khung
   ctx.save();
   traceFrameShapePath(ctx, state.selectedShape, w, h);
-  ctx.shadowColor = 'rgba(59, 30, 109, 0.28)';
+  ctx.shadowColor = 'rgba(59, 30, 109, 0.3)';
   ctx.shadowBlur = 24;
   ctx.shadowOffsetY = 8;
   ctx.fillStyle = '#FFFFFF';
@@ -255,8 +259,8 @@ function renderCanvas() {
 
   if (state.userImageObj) {
     const img = state.userImageObj;
-    const targetBox = w * 0.78;
-    const baseScale = Math.max(targetBox / img.width, (h * 0.78) / img.height);
+    const targetBox = w * 0.88;
+    const baseScale = Math.max(targetBox / img.width, (h * 0.88) / img.height);
     const finalScale = baseScale * state.zoom;
 
     const drawW = img.width * finalScale;
