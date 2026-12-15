@@ -6,49 +6,35 @@
   <title>A Little Wish for You — Graduation 2026</title>
   <link rel="stylesheet" href="css/tokens.css" />
   <style>
-    /* Lớp sân khấu nghệ thuật toàn màn hình */
-    .whimsical-stage {
+    /* Dùng trực tiếp ảnh nền vừa xuất làm background toàn màn hình */
+    body.home-bg {
+      background-color: #210F42;
+      background-image: url('assets/hero-bg.png');
+      background-size: cover;
+      background-position: right center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+    }
+
+    /* Tắt lớp sao tĩnh cũ của tokens.css trên trang chủ để nhường chỗ cho kim tuyến động mượt hơn */
+    body.home-bg::before {
+      display: none;
+    }
+
+    /* Lớp Canvas kim tuyến động & sao lấp lánh phủ lên nền */
+    #glitter-canvas {
       position: fixed;
       inset: 0;
-      pointer-events: none;
-      z-index: 1;
-      overflow: hidden;
-    }
-
-    .stage-svg {
       width: 100%;
       height: 100%;
-      display: block;
+      pointer-events: none;
+      z-index: 1;
     }
-
-    @keyframes fairyBreath {
-      0%, 100% { opacity: 0.85; transform: translateY(0px); }
-      50% { opacity: 1; transform: translateY(-4px); }
-    }
-
-    @keyframes wishGlow {
-      0%, 100% {
-        filter: drop-shadow(0 0 10px rgba(255, 245, 200, 0.85))
-                drop-shadow(0 4px 16px rgba(45, 16, 84, 0.95));
-      }
-      50% {
-        filter: drop-shadow(0 0 22px rgba(255, 214, 246, 1))
-                drop-shadow(0 4px 18px rgba(76, 29, 149, 0.95));
-      }
-    }
-
-    @keyframes starPulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.3; transform: scale(0.65); }
-    }
-
-    .magic-mist { animation: fairyBreath 5.5s ease-in-out infinite; }
-    .wish-title-group { animation: wishGlow 4s ease-in-out infinite; }
-    .twinkle { transform-box: fill-box; transform-origin: center; animation: starPulse 2.8s ease-in-out infinite; }
-    .twinkle-delay { transform-box: fill-box; transform-origin: center; animation: starPulse 3.4s ease-in-out infinite 1.1s; }
 
     /* Bố cục chính: Sát trái là cụm nút Desktop, giữa-trái là cửa sổ lưu bút */
     .desktop-layout {
+      position: relative;
+      z-index: 2;
       display: flex;
       min-height: calc(100vh - 40px);
       padding: 26px 32px 26px 22px;
@@ -82,7 +68,7 @@
     }
 
     .desk-icon:hover {
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.16);
       transform: translateY(-2px);
     }
 
@@ -111,16 +97,16 @@
       text-shadow: 0 2px 6px rgba(12, 4, 28, 0.98), 0 0 3px #1A0933;
     }
 
-    /* Khu vực cửa sổ lưu bút nằm gọn dưới dòng chữ Make a little wish */
+    /* Căn vị trí cửa sổ lưu bút nằm gọn dưới chữ "Make a little wish" và bên trái nàng thơ */
     .hero-workspace {
       flex: 1;
       display: flex;
       flex-direction: column;
-      justify-content: flex-end;
+      justify-content: center;
       min-height: calc(100vh - 96px);
-      max-width: 630px;
-      padding-top: 270px;
-      padding-bottom: 36px;
+      max-width: 560px;
+      padding-top: 220px;
+      padding-bottom: 40px;
     }
 
     .main-card-win {
@@ -128,7 +114,7 @@
     }
 
     .hero-body {
-      padding: 22px 26px;
+      padding: 22px 24px;
       text-align: center;
     }
 
@@ -145,10 +131,10 @@
     }
 
     .hero-desc {
-      font-size: 0.97rem;
+      font-size: 0.96rem;
       line-height: 1.62;
       color: #362E3B;
-      max-width: 520px;
+      max-width: 490px;
       margin: 0 auto 20px;
     }
 
@@ -196,6 +182,9 @@
     }
 
     @media (max-width: 860px) {
+      body.home-bg {
+        background-position: 75% center;
+      }
       .desktop-layout {
         flex-direction: column;
         padding: 14px;
@@ -208,247 +197,17 @@
         gap: 14px;
       }
       .hero-workspace {
-        padding-top: 210px;
+        padding-top: 180px;
         min-height: auto;
         max-width: 100%;
       }
     }
   </style>
 </head>
-<body>
+<body class="home-bg">
 
-  <!-- SÂN KHẤU NGHỆ THUẬT CHUẨN THEO ẢNH MẪU -->
-  <div class="whimsical-stage" aria-hidden="true">
-    <svg class="stage-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <filter id="nebulaBlur" x="-20%" y="-20%" width="140%" height="140%">
-          <feGaussianBlur stdDeviation="16" />
-        </filter>
-        <filter id="mistBlur" x="-20%" y="-20%" width="140%" height="140%">
-          <feGaussianBlur stdDeviation="8" />
-        </filter>
-        <filter id="starGlow" x="-30%" y="-30%" width="160%" height="160%">
-          <feGaussianBlur stdDeviation="4" result="blur" />
-          <feComposite in="SourceGraphic" in2="blur" operator="over" />
-        </filter>
-
-        <!-- Gradient phím piano trắng ánh tím ngọc trai -->
-        <linearGradient id="pianoIvory" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#EDE4FF" />
-          <stop offset="45%" stop-color="#FFFFFF" />
-          <stop offset="100%" stop-color="#E5D4FF" />
-        </linearGradient>
-
-        <!-- Gradient bóng hình nàng thơ -->
-        <linearGradient id="museBody" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#270944" />
-          <stop offset="50%" stop-color="#17042B" />
-          <stop offset="100%" stop-color="#0D021A" />
-        </linearGradient>
-
-        <!-- Gradient váy cúp ngực lụa tím pastel -->
-        <linearGradient id="museDress" x1="15%" y1="0%" x2="85%" y2="100%">
-          <stop offset="0%" stop-color="#F7E6FF" />
-          <stop offset="55%" stop-color="#D9B6F8" />
-          <stop offset="100%" stop-color="#A875E0" />
-        </linearGradient>
-
-        <!-- Gradient luồng bụi phép thuật bay từ môi qua chữ -->
-        <linearGradient id="magicRibbon" x1="100%" y1="50%" x2="0%" y2="20%">
-          <stop offset="0%" stop-color="#FFF7D6" stop-opacity="0.92" />
-          <stop offset="40%" stop-color="#F3D1FF" stop-opacity="0.7" />
-          <stop offset="85%" stop-color="#C084FC" stop-opacity="0.3" />
-          <stop offset="100%" stop-color="#9333EA" stop-opacity="0" />
-        </linearGradient>
-
-        <!-- Đường cong chữ "Make a little wish" -->
-        <path id="wishArc" d="M 445 275 C 585 268, 745 262, 910 250" />
-      </defs>
-
-      <!-- 1. QUẦNG SÁNG TÍM & XOÁY LỤA MỜ HẬU CẢNH -->
-      <g filter="url(#nebulaBlur)" fill="none" stroke-linecap="round">
-        <ellipse cx="680" cy="240" rx="340" ry="130" fill="#8B5CF6" fill-opacity="0.22" />
-        <ellipse cx="1180" cy="210" rx="280" ry="190" fill="#A855F7" fill-opacity="0.26" />
-        <path d="M -80 560 C 260 360, 560 760, 920 530 C 1180 365, 1340 480, 1520 410" stroke="#7E22CE" stroke-width="54" stroke-opacity="0.42" />
-        <!-- Xoáy tròn mềm dưới eo nàng thơ giống ảnh mẫu -->
-        <path d="M 1015 745 c 22 -38, 76 -38, 86 0 c 8 32, -28 54, -55 40 c -20 -11, -22 -40, -2 -48" stroke="#C4B5FD" stroke-width="4" stroke-opacity="0.45" />
-      </g>
-
-      <!-- 2. ĐĨA CD PHÁT SÁNG MỜ Ở GÓC DƯỚI PHẢI -->
-      <g transform="translate(1070, 690)" opacity="0.28" fill="none">
-        <circle cx="0" cy="0" r="245" stroke="#E9D5FF" stroke-width="3" />
-        <circle cx="0" cy="0" r="205" stroke="#C084FC" stroke-width="18" stroke-dasharray="48 22" />
-        <circle cx="0" cy="0" r="145" stroke="#FFFFFF" stroke-width="2" />
-        <circle cx="0" cy="0" r="82" stroke="#E9D5FF" stroke-width="10" />
-      </g>
-
-      <!-- 3. DẢI PHÍM PIANO BẢN LỚN UỐN LƯỢN LIỀN MẠCH PHÍA SAU -->
-      <g opacity="0.94">
-        <!-- Bóng khối 3D dưới đáy phím -->
-        <path d="M -60 795 C 290 545, 595 855, 975 605 C 1190 465, 1345 565, 1510 500"
-              fill="none" stroke="#1E083E" stroke-width="88" stroke-linecap="round" />
-        <!-- Thân phím trắng ngọc trai -->
-        <path d="M -60 772 C 290 522, 595 832, 975 582 C 1190 442, 1345 542, 1510 477"
-              fill="none" stroke="url(#pianoIvory)" stroke-width="80" stroke-linecap="round" />
-        <!-- Khe chia từng phím trắng sắc nét -->
-        <path d="M -60 772 C 290 522, 595 832, 975 582 C 1190 442, 1345 542, 1510 477"
-              fill="none" stroke="#3B1675" stroke-width="78" stroke-dasharray="2.5 26" />
-        <!-- Các phím đen cụm 2 - 3 -->
-        <path d="M -25 736 C 305 498, 600 800, 965 556 C 1180 418, 1338 514, 1500 451"
-              fill="none" stroke="#1B0836" stroke-width="42" stroke-dasharray="15 14 15 43 15 14 15 14 15 43" />
-      </g>
-
-      <!-- Khóa Sol & Nốt nhạc bay quanh dải đàn -->
-      <g fill="#F3E8FF" opacity="0.72" font-family="serif">
-        <text x="155" y="295" font-size="52">♫</text>
-        <text x="820" y="615" font-size="68">♪</text>
-        <text x="1040" y="485" font-size="56">♫</text>
-        <text x="1370" y="455" font-size="62">♪</text>
-      </g>
-
-      <!-- 4. LUỒNG SƯƠNG PHÉP THUẬT & BỤI SAO BAY TỪ MÔI NÀNG THƠ -->
-      <g class="magic-mist">
-        <!-- Dải sương mờ uốn lượn từ môi (x=1025, y=365) vươn lên chữ "Make a little wish" -->
-        <path d="M 1025 365 C 945 360, 895 270, 795 275 C 695 280, 625 340, 520 315 C 440 296, 425 225, 480 205 C 515 192, 545 222, 525 245"
-              fill="none" stroke="url(#magicRibbon)" stroke-width="26" stroke-linecap="round" filter="url(#mistBlur)" />
-        <!-- Các sợi chỉ ánh sáng mảnh uốn xoáy theo luồng gió -->
-        <path d="M 1022 365 C 940 355, 890 262, 785 268 C 680 274, 610 335, 505 308 C 430 288, 420 218, 478 198 C 515 185, 550 218, 526 244"
-              fill="none" stroke="#FFFBEB" stroke-width="1.8" stroke-opacity="0.78" />
-        <path d="M 1020 370 C 930 368, 875 280, 770 284 C 665 288, 595 348, 495 318"
-              fill="none" stroke="#F5D0FE" stroke-width="1.4" stroke-opacity="0.65" />
-        <path d="M 745 278 c 18 28, -12 58, -42 46 c -22 -9, -24 -36, -6 -44"
-              fill="none" stroke="#E9D5FF" stroke-width="2" stroke-opacity="0.65" />
-
-        <!-- Bụi sao li ti rải dày đặc dọc theo luồng hơi thổi -->
-        <g fill="#FFFBEB">
-          <circle cx="995" cy="358" r="2.2" />
-          <circle cx="972" cy="346" r="1.8" />
-          <circle cx="950" cy="332" r="2.6" />
-          <circle cx="928" cy="312" r="1.6" />
-          <circle cx="905" cy="296" r="2.4" />
-          <circle cx="878" cy="282" r="2" />
-          <circle cx="845" cy="274" r="2.8" />
-          <circle cx="812" cy="272" r="1.8" />
-          <circle cx="775" cy="276" r="2.3" />
-          <circle cx="732" cy="286" r="2.5" />
-          <circle cx="690" cy="302" r="2" />
-          <circle cx="645" cy="316" r="2.7" />
-          <circle cx="598" cy="322" r="2.2" />
-          <circle cx="552" cy="318" r="2.5" />
-          <circle cx="505" cy="306" r="2" />
-          <circle cx="468" cy="285" r="2.4" />
-          <circle cx="446" cy="252" r="1.9" />
-          <circle cx="458" cy="218" r="2.2" />
-        </g>
-      </g>
-
-      <!-- 5. NHÂN VẬT NÀNG THƠ THANH THOÁT ĐỨNG BÊN PHẢI (CHẠM SÁT ĐÁY MÀN HÌNH) -->
-      <g>
-        <!-- Mái tóc bồng bềnh bay lên góc trên bên phải -->
-        <path d="M 1095 190
-                 C 1125 110, 1210 55, 1330 35
-                 L 1460 15 L 1460 365
-                 C 1365 395, 1275 385, 1215 345
-                 C 1245 395, 1195 450, 1140 430
-                 C 1098 415, 1088 370, 1110 340 Z"
-              fill="url(#museBody)" />
-        <!-- Sóng tóc ánh tím hồng uốn lượn -->
-        <path d="M 1110 185 C 1165 115, 1265 80, 1410 55" fill="none" stroke="#C084FC" stroke-width="2.5" stroke-opacity="0.6" />
-        <path d="M 1140 215 C 1210 155, 1315 130, 1445 105" fill="none" stroke="#F472B6" stroke-width="2" stroke-opacity="0.5" />
-        <path d="M 1185 265 C 1265 225, 1360 215, 1455 195" fill="none" stroke="#A855F7" stroke-width="2" stroke-opacity="0.55" />
-
-        <!-- Bông hoa 5 cánh cách điệu cài trên tóc (giống ảnh mẫu) -->
-        <g transform="translate(1205, 240) rotate(-18)">
-          <ellipse cx="0" cy="-27" rx="10" ry="22" fill="none" stroke="#F5D0FE" stroke-width="2.8" />
-          <ellipse cx="26" cy="-8" rx="10" ry="22" transform="rotate(72)" fill="none" stroke="#F5D0FE" stroke-width="2.8" />
-          <ellipse cx="16" cy="22" rx="10" ry="22" transform="rotate(144)" fill="none" stroke="#F5D0FE" stroke-width="2.8" />
-          <ellipse cx="-16" cy="22" rx="10" ry="22" transform="rotate(216)" fill="none" stroke="#F5D0FE" stroke-width="2.8" />
-          <ellipse cx="-26" cy="-8" rx="10" ry="22" transform="rotate(288)" fill="none" stroke="#F5D0FE" stroke-width="2.8" />
-          <circle cx="0" cy="0" r="8" fill="none" stroke="#F5D0FE" stroke-width="2.5" />
-          <circle cx="0" cy="0" r="3" fill="#F5D0FE" />
-        </g>
-        <g transform="translate(1250, 315) rotate(14) scale(0.56)">
-          <ellipse cx="0" cy="-27" rx="10" ry="22" fill="none" stroke="#E9D5FF" stroke-width="3.2" />
-          <ellipse cx="26" cy="-8" rx="10" ry="22" transform="rotate(72)" fill="none" stroke="#E9D5FF" stroke-width="3.2" />
-          <ellipse cx="16" cy="22" rx="10" ry="22" transform="rotate(144)" fill="none" stroke="#E9D5FF" stroke-width="3.2" />
-          <ellipse cx="-16" cy="22" rx="10" ry="22" transform="rotate(216)" fill="none" stroke="#E9D5FF" stroke-width="3.2" />
-          <ellipse cx="-26" cy="-8" rx="10" ry="22" transform="rotate(288)" fill="none" stroke="#E9D5FF" stroke-width="3.2" />
-          <circle cx="0" cy="0" r="7" fill="#E9D5FF" />
-        </g>
-
-        <!-- Khuôn mặt thanh tú, cổ thon, vai mềm mại & cánh tay đưa ra -->
-        <path d="M 1105 190
-                 C 1068 194, 1048 222, 1046 254
-                 C 1038 253, 1030 250, 1024 245
-                 C 1028 253, 1036 258, 1045 259
-                 L 1023 288
-                 C 1019 294, 1027 299, 1037 301
-                 C 1031 307, 1031 313, 1038 316
-                 C 1032 321, 1035 327, 1042 329
-                 C 1039 343, 1046 358, 1064 358
-                 C 1084 358, 1098 348, 1108 344
-                 C 1122 396, 1118 442, 1090 462
-                 C 1048 476, 1012 496, 995 552
-                 C 980 600, 968 655, 948 688
-                 C 932 618, 938 525, 954 462
-                 C 962 430, 946 415, 912 408
-                 C 884 402, 858 380, 838 362
-                 C 831 356, 840 349, 852 358
-                 C 866 368, 878 376, 888 378
-                 C 868 360, 848 348, 828 342
-                 C 819 339, 824 330, 838 334
-                 C 856 339, 876 350, 894 362
-                 C 876 342, 856 329, 838 322
-                 C 829 319, 836 310, 848 315
-                 C 868 323, 888 338, 906 352
-                 C 898 332, 896 316, 902 306
-                 C 908 298, 918 306, 918 320
-                 C 918 338, 936 356, 966 362
-                 C 984 366, 996 384, 991 412
-                 C 983 455, 972 520, 968 585
-                 L 962 920 L 1460 920 L 1460 740
-                 C 1410 660, 1345 555, 1300 485
-                 C 1278 450, 1235 442, 1190 438
-                 C 1165 415, 1160 375, 1170 335 Z"
-              fill="url(#museBody)" />
-
-        <!-- Bàn tay chống hông bên phải giống ảnh mẫu -->
-        <path d="M 1275 565 C 1305 605, 1345 665, 1365 715 C 1340 745, 1300 775, 1265 795 L 1255 775 C 1285 755, 1315 730, 1332 710 C 1315 670, 1285 625, 1265 595 Z"
-              fill="url(#museBody)" />
-
-        <!-- Váy cúp ngực tim mềm mại kéo dài chạm sát đáy màn hình -->
-        <path d="M 1054 548
-                 C 1078 525, 1114 536, 1132 562
-                 C 1154 536, 1192 524, 1222 548
-                 C 1218 615, 1192 675, 1195 735
-                 C 1198 795, 1235 855, 1255 920
-                 L 1015 920
-                 C 1035 855, 1075 795, 1078 735
-                 C 1081 675, 1045 615, 1054 548 Z"
-              fill="url(#museDress)" />
-
-        <!-- Sao nhỏ lấp lánh trên mái tóc nàng thơ -->
-        <path class="twinkle" d="M 1265 145 L 1267 154 L 1276 156 L 1267 158 L 1265 167 L 1263 158 L 1254 156 L 1263 154 Z" fill="#FFFFFF" />
-        <path class="twinkle-delay" d="M 1365 215 L 1368 226 L 1379 229 L 1368 232 L 1365 243 L 1362 232 L 1351 229 L 1362 226 Z" fill="#FFF5B8" />
-        <path class="twinkle" d="M 1195 365 L 1197 373 L 1205 375 L 1197 377 L 1195 385 L 1193 377 L 1185 375 L 1193 373 Z" fill="#F5D0FE" />
-      </g>
-
-      <!-- 6. DÒNG CHỮ THƯ PHÁP "Make a little wish" & SAO 4 CÁNH LẤP LÁNH -->
-      <g class="wish-title-group" filter="url(#starGlow)">
-        <text font-family="'Great Vibes', cursive" font-size="76" fill="#FFFFFF" letter-spacing="1.5">
-          <textPath href="#wishArc" startOffset="50%" text-anchor="middle">
-            Make a little wish
-          </textPath>
-        </text>
-
-        <!-- Các ngôi sao 4 cánh lấp lánh quanh dòng chữ (giống ảnh mẫu) -->
-        <path class="twinkle" d="M 642 228 L 645 244 L 661 247 L 645 250 L 642 266 L 639 250 L 623 247 L 639 244 Z" fill="#FFF7D6" />
-        <path class="twinkle-delay" d="M 885 235 L 888 250 L 903 253 L 888 256 L 885 271 L 882 256 L 867 253 L 882 250 Z" fill="#FFFFFF" />
-        <path class="twinkle" d="M 388 258 L 392 276 L 410 280 L 392 284 L 388 302 L 384 284 L 366 280 L 384 276 Z" fill="#F5D0FE" />
-        <path class="twinkle-delay" d="M 762 182 L 764 192 L 774 194 L 764 196 L 762 206 L 760 196 L 750 194 L 760 192 Z" fill="#FEF08A" />
-      </g>
-    </svg>
-  </div>
+  <!-- HIỆU ỨNG KIM TUYẾN ĐỘNG & SAO 4 CÁNH LẤP LÁNH -->
+  <canvas id="glitter-canvas" aria-hidden="true"></canvas>
 
   <!-- BỐ CỤC CHÍNH: SÁT TRÁI LÀ CÁC NÚT MÀN HÌNH CHỜ -->
   <div class="desktop-layout">
@@ -553,6 +312,109 @@
     function closeModalOnBg(e, id) {
       if (e.target.id === id) closeModal(id);
     }
+
+    // --- HIỆU ỨNG KIM TUYẾN ĐỘNG & SAO 4 CÁNH LẤP LÁNH ---
+    (function initGlitter() {
+      const canvas = document.getElementById('glitter-canvas');
+      const ctx = canvas.getContext('2d');
+      let width, height;
+      const particles = [];
+
+      // Bảng màu kim tuyến khớp với ảnh nền: vàng kem, trắng ngọc trai, tím pastel, hồng phấn
+      const colors = ['#FFF9D6', '#FFFFFF', '#F5D0FE', '#E9D5FF', '#FDE68A'];
+
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      function createParticle(randomX = true) {
+        const isStar = Math.random() < 0.24; // 24% là sao 4 cánh tia nhọn, 76% là hạt bụi kim tuyến tròn
+        return {
+          x: randomX ? Math.random() * width : width * (0.65 + Math.random() * 0.2),
+          y: Math.random() * height,
+          size: isStar ? (4 + Math.random() * 7) : (1.1 + Math.random() * 2.4),
+          vx: -(0.18 + Math.random() * 0.45), // Trôi nhẹ từ phải sang trái theo luồng phép thuật
+          vy: -(0.08 + Math.random() * 0.28), // Bay bổng nhẹ lên trên
+          alpha: Math.random(),
+          twinkleSpeed: 0.015 + Math.random() * 0.03,
+          phase: Math.random() * Math.PI * 2,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          isStar
+        };
+      }
+
+      // Tạo 95 hạt kim tuyến & sao lấp lánh phủ khắp màn hình
+      const count = Math.min(110, Math.floor((window.innerWidth * window.innerHeight) / 14000));
+      for (let i = 0; i < count; i++) {
+        particles.push(createParticle(true));
+      }
+
+      function drawFourPointStar(x, y, radius, color, alpha) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = color;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 10;
+
+        ctx.beginPath();
+        const inner = radius * 0.22;
+        ctx.moveTo(0, -radius);
+        ctx.quadraticCurveTo(inner, -inner, radius, 0);
+        ctx.quadraticCurveTo(inner, inner, 0, radius);
+        ctx.quadraticCurveTo(-inner, inner, -radius, 0);
+        ctx.quadraticCurveTo(-inner, -inner, 0, -radius);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy + Math.sin(p.phase * 0.5) * 0.12;
+          p.phase += p.twinkleSpeed;
+
+          // Nhấp nháy mượt theo hàm sin
+          const currentAlpha = 0.2 + 0.8 * ((Math.sin(p.phase) + 1) / 2);
+
+          if (p.isStar) {
+            drawFourPointStar(p.x, p.y, p.size * (0.8 + 0.25 * Math.sin(p.phase)), p.color, currentAlpha);
+          } else {
+            ctx.save();
+            ctx.globalAlpha = currentAlpha;
+            ctx.fillStyle = p.color;
+            ctx.shadowColor = p.color;
+            ctx.shadowBlur = 6;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // Nếu hạt bay ra khỏi mép trái hoặc mép trên thì tái tạo lại mượt mà
+          if (p.x < -20 || p.y < -20) {
+            if (Math.random() < 0.5) {
+              p.x = width + 10;
+              p.y = Math.random() * height;
+            } else {
+              p.x = Math.random() * width;
+              p.y = height + 10;
+            }
+          }
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      animate();
+    })();
   </script>
 </body>
 </html>
