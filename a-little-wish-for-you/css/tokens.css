@@ -1,21 +1,19 @@
 @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Silkscreen:wght@400;700&display=swap');
 
 :root {
-  /* Bảng màu Whimsical Y2K & Scrapbook */
-  --bg-vanilla: #FFF8EE;
-  --bg-sky: #DCEEFF;
-  --bg-periwinkle: #C8D2FF;
-  --bg-lavender: #DCC6FF;
-  --bg-peach-pink: #FFE0F2;
+  /* Bảng màu Whimsigoth Celestial & Y2K Scrapbook */
+  --bg-deep-indigo: #1D1135;
+  --bg-royal-purple: #3B1E6D;
+  --bg-velvet-violet: #5B2E91;
 
   --win-bg: #EDE7E1;
   --win-gray: #D6D0C8;
-  --win-title-start: #7E6CE6;
-  --win-title-end: #B794F6;
+  --win-title-start: #5C38A8;
+  --win-title-end: #9B6EF3;
   --paper-cream: #FAF3E8;
   --ink-dark: #2B252C;
   --y2k-lavender: #D8C8FF;
-  --accent-plum: #5B2C6F;
+  --accent-plum: #4A1D7A;
 
   /* Font chữ hệ thống */
   --font-pixel: 'Silkscreen', monospace;
@@ -37,31 +35,17 @@ html, body {
   overflow-x: hidden;
   position: relative;
 
-  /* LỚP 1: Nền chuyển sắc pastel mộng mơ */
+  /* LỚP 1: Nền nhung tím ngân hà sâu thẳm tạo chiều sâu */
   background:
-    radial-gradient(circle at 15% 18%, rgba(255, 248, 238, 0.92) 0%, transparent 45%),
-    radial-gradient(circle at 85% 22%, rgba(255, 214, 242, 0.78) 0%, transparent 48%),
-    radial-gradient(circle at 50% 88%, rgba(216, 200, 255, 0.85) 0%, transparent 55%),
-    linear-gradient(135deg, #FFF7EC 0%, #DCEEFF 32%, #D5C6FF 68%, #FCDDF2 100%);
+    radial-gradient(circle at 20% 25%, rgba(124, 68, 204, 0.55) 0%, transparent 50%),
+    radial-gradient(circle at 80% 75%, rgba(149, 86, 224, 0.45) 0%, transparent 55%),
+    radial-gradient(circle at 50% 50%, #3A1C6B 0%, #231144 65%, #160A2C 100%);
   background-attachment: fixed;
 }
 
-/* LỚP 2: Lưới ô ly vở học sinh + caro gingham mờ nhẹ */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  background-image:
-    linear-gradient(to right, rgba(138, 114, 214, 0.11) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(138, 114, 214, 0.11) 1px, transparent 1px),
-    radial-gradient(rgba(255, 255, 255, 0.85) 2px, transparent 2px);
-  background-size: 28px 28px, 28px 28px, 56px 56px;
-  background-position: 0 0, 0 0, 14px 14px;
-}
 
-/* LỚP 3: Mây kẹo bông bồng bềnh + Sao & bụi tiên chớp nháy lấp lánh */
+
+/* LỚP 3: Vòng xoáy mây tím Celestial + Sao tia nhọn lấp lánh + Mây bồng bềnh */
 body::after {
   content: "";
   position: fixed;
@@ -69,21 +53,21 @@ body::after {
   pointer-events: none;
   z-index: 0;
   background-repeat: repeat;
-  background-size: 520px 380px;
-  animation: skyDrift 36s linear infinite;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='380' viewBox='0 0 520 380'%3E%3Cstyle%3E@keyframes cloudBob1%7B0%25,100%25%7Btransform:translate(0,0)%7D50%25%7Btransform:translate(18px,-10px)%7D%7D@keyframes cloudBob2%7B0%25,100%25%7Btransform:translate(0,0)%7D50%25%7Btransform:translate(-16px,9px)%7D%7D@keyframes twinkleA%7B0%25,100%25%7Bopacity:.95;transform:scale(1)%7D50%25%7Bopacity:.15;transform:scale(.55)%7D%7D@keyframes twinkleB%7B0%25,100%25%7Bopacity:.2;transform:scale(.6)%7D50%25%7Bopacity:1;transform:scale(1.15)%7D%7D.c1%7Banimation:cloudBob1 7s ease-in-out infinite%7D.c2%7Banimation:cloudBob2 9s ease-in-out infinite%7D.s1%7Btransform-box:fill-box;transform-origin:center;animation:twinkleA 2.4s ease-in-out infinite%7D.s2%7Btransform-box:fill-box;transform-origin:center;animation:twinkleB 3.1s ease-in-out infinite%7D.s3%7Btransform-box:fill-box;transform-origin:center;animation:twinkleA 1.9s ease-in-out infinite .8s%7D%3C/style%3E%3Cg fill='none'%3E%3C!-- Đám mây 1 nhấp nhô chậm --%3E%3Cpath class='c1' d='M62 96c0-14 11-25 25-25 4 0 8 1 12 3 5-13 18-21 33-21 20 0 36 16 36 36 0 2 0 4-1 6 11 3 18 13 18 24 0 14-11 25-25 25H70c-13 0-23-10-23-23 0-12 8-21 15-25z' fill='%23FFFFFF' fill-opacity='0.75'/%3E%3C!-- Đám mây 2 nhấp nhô ngược pha --%3E%3Cpath class='c2' d='M315 265c0-12 10-21 21-21 4 0 7 1 11 2 4-11 15-18 28-18 17 0 30 14 30 30 0 2 0 3-1 5 9 3 15 11 15 20 0 12-10 21-21 21h-75c-11 0-19-8-19-19 0-10 6-17 11-20z' fill='%23FFF8FE' fill-opacity='0.68'/%3E%3C!-- Các ngôi sao 4 cánh lấp lánh --%3E%3Cpath class='s1' d='M255 46 L260 60 L274 65 L260 70 L255 84 L250 70 L236 65 L250 60 Z' fill='%23FFFFFF'/%3E%3Cpath class='s2' d='M435 118 L439 128 L449 132 L439 136 L435 146 L431 136 L421 132 L431 128 Z' fill='%239F7AEA'/%3E%3Cpath class='s3' d='M138 238 L142 249 L153 253 L142 257 L138 268 L134 257 L123 253 L134 249 Z' fill='%23F472B6'/%3E%3Cpath class='s2' d='M52 315 L55 323 L63 326 L55 329 L52 337 L49 329 L41 326 L49 323 Z' fill='%23FFFFFF'/%3E%3Cpath class='s1' d='M472 308 L475 315 L482 318 L475 321 L472 328 L469 321 L462 318 L469 315 Z' fill='%23FBBF24' fill-opacity='0.8'/%3E%3C!-- Bụi tiên nhấp nháy --%3E%3Ccircle class='s2' cx='205' cy='165' r='3.5' fill='%23FFFFFF'/%3E%3Ccircle class='s3' cx='370' cy='58' r='3' fill='%23C084FC'/%3E%3Ccircle class='s1' cx='230' cy='325' r='3.5' fill='%23F9A8D4'/%3E%3Ccircle class='s3' cx='165' cy='45' r='2.5' fill='%23FFFFFF'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 540px 540px;
+  animation: celestialDrift 45s linear infinite;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='540' height='540' viewBox='0 0 540 540'%3E%3Cdefs%3E%3Cfilter id='glow' x='-30%25' y='-30%25' width='160%25' height='160%25'%3E%3CfeGaussianBlur stdDeviation='6' result='blur'/%3E%3CfeComposite in='SourceGraphic' in2='blur' operator='over'/%3E%3C/filter%3E%3Cfilter id='softSwirl' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='7'/%3E%3C/filter%3E%3C/defs%3E%3Cstyle%3E@keyframes swirlPulse%7B0%25,100%25%7Bopacity:.65;transform:scale(1)%7D50%25%7Bopacity:.92;transform:scale(1.03)%7D%7D@keyframes cloudFloat%7B0%25,100%25%7Btransform:translate(0,0)%7D50%25%7Btransform:translate(14px,-8px)%7D%7D@keyframes starTwinkle1%7B0%25,100%25%7Bopacity:1;transform:scale(1) rotate(0deg)%7D50%25%7Bopacity:.25;transform:scale(.65) rotate(12deg)%7D%7D@keyframes starTwinkle2%7B0%25,100%25%7Bopacity:.3;transform:scale(.7)%7D50%25%7Bopacity:1;transform:scale(1.18)%7D%7D.swirl%7Btransform-box:fill-box;transform-origin:center;animation:swirlPulse 8s ease-in-out infinite%7D.cloud%7Banimation:cloudFloat 9s ease-in-out infinite%7D.st1%7Btransform-box:fill-box;transform-origin:center;animation:starTwinkle1 2.6s ease-in-out infinite%7D.st2%7Btransform-box:fill-box;transform-origin:center;animation:starTwinkle2 3.2s ease-in-out infinite%7D.st3%7Btransform-box:fill-box;transform-origin:center;animation:starTwinkle1 2.1s ease-in-out infinite .9s%7D%3C/style%3E%3Cg fill='none'%3E%3C!-- Các vòng xoáy mây tím ngân hà phát sáng (giống ảnh mẫu) --%3E%3Cg class='swirl' filter='url(%23softSwirl)' stroke-linecap='round'%3E%3Cpath d='M135 135c0-18 15-32 33-32 26 0 46 21 46 47 0 36-30 64-66 64-48 0-86-39-86-87 0-62 50-112 112-112 72 0 130 55 135 126' stroke='%239D6BFF' stroke-width='16' stroke-opacity='0.55'/%3E%3Cpath d='M405 395c0-16 13-29 29-29 23 0 41 19 41 42 0 32-26 58-58 58-42 0-76-34-76-76 0-54 44-98 98-98 60 0 110 44 118 102' stroke='%238B5CF6' stroke-width='15' stroke-opacity='0.5'/%3E%3Cpath d='M415 110c-14 0-25 11-25 25 0 20 16 36 36 36 28 0 50-22 50-50 0-38-31-68-69-68' stroke='%23B794F6' stroke-width='12' stroke-opacity='0.45'/%3E%3Cpath d='M110 420c15 0 27-12 27-27 0-22-18-39-40-39-30 0-54 24-54 54 0 40 32 72 72 72' stroke='%23A78BFA' stroke-width='13' stroke-opacity='0.48'/%3E%3C/g%3E%3C!-- Đám mây pastel mờ ảo lồng ghép --%3E%3Cpath class='cloud' d='M255 245c0-10 8-18 18-18 3 0 6 1 9 2 4-9 13-15 24-15 15 0 26 12 26 26 0 2 0 3-1 4 8 2 13 9 13 17 0 10-8 18-18 18h-65c-9 0-16-7-16-16 0-8 5-14 10-18z' fill='%23E9D8FD' fill-opacity='0.22'/%3E%3C!-- Ngôi sao 4 cánh tia nhọn vàng kem & tím lavender (giống ảnh mẫu) --%3E%3Cg filter='url(%23glow)'%3E%3C!-- Sao vàng kem lớn 1 --%3E%3Cpath class='st1' d='M95 65 L99 88 L122 92 L99 96 L95 119 L91 96 L68 92 L91 88 Z' fill='%23FFF5B8'/%3E%3Cpath class='st1' d='M82 79 L95 90 L108 79 L97 92 L108 105 L95 94 L82 105 L93 92 Z' fill='%23FFF5B8' fill-opacity='0.8'/%3E%3C!-- Sao vàng kem lớn 2 --%3E%3Cpath class='st2' d='M330 315 L334 339 L358 343 L334 347 L330 371 L326 347 L302 343 L326 339 Z' fill='%23FEF08A'/%3E%3Cpath class='st2' d='M316 329 L330 341 L344 329 L332 343 L344 357 L330 345 L316 357 L328 343 Z' fill='%23FEF08A' fill-opacity='0.8'/%3E%3C!-- Sao trắng ánh tím 1 --%3E%3Cpath class='st3' d='M245 140 L248 158 L266 161 L248 164 L245 182 L242 164 L224 161 L242 158 Z' fill='%23F3E8FF'/%3E%3C!-- Sao trắng ánh tím 2 --%3E%3Cpath class='st1' d='M465 215 L468 234 L487 237 L468 240 L465 259 L462 240 L443 237 L462 234 Z' fill='%23FFFFFF'/%3E%3C!-- Sao vàng nhỏ --%3E%3Cpath class='st2' d='M185 385 L188 400 L203 403 L188 406 L185 421 L182 406 L167 403 L182 400 Z' fill='%23FFF5B8'/%3E%3Cpath class='st3' d='M420 65 L422 77 L434 79 L422 81 L420 93 L418 81 L406 79 L418 77 Z' fill='%23FDE68A'/%3E%3Cpath class='st1' d='M65 275 L67 286 L78 288 L67 290 L65 301 L63 290 L52 288 L63 286 Z' fill='%23E9D5FF'/%3E%3C/g%3E%3C!-- Bụi sao li ti rải khắp nền --%3E%3Ccircle class='st2' cx='145' cy='195' r='2.5' fill='%23FFFBEB'/%3E%3Ccircle class='st1' cx='295' cy='85' r='2' fill='%23FEF08A'/%3E%3Ccircle class='st3' cx='380' cy='250' r='2.8' fill='%23FFFFFF'/%3E%3Ccircle class='st2' cx='215' cy='475' r='2.5' fill='%23FFF5B8'/%3E%3Ccircle class='st1' cx='485' cy='455' r='2' fill='%23E9D5FF'/%3E%3Ccircle class='st3' cx='42' cy='155' r='2.2' fill='%23FEF08A'/%3E%3Ccircle class='st2' cx='315' cy='460' r='2' fill='%23FFFFFF'/%3E%3Ccircle class='st1' cx='165' cy='310' r='2.4' fill='%23FFFBEB'/%3E%3C/g%3E%3C/svg%3E");
 }
 
-@keyframes skyDrift {
+@keyframes celestialDrift {
   0% {
     background-position: 0 0;
   }
   100% {
-    background-position: 520px -380px;
+    background-position: 540px -540px;
   }
 }
 
-/* Đảm bảo mọi cửa sổ và nội dung luôn nổi lên trên lớp mây & sao */
+/* Đảm bảo mọi cửa sổ và nội dung luôn nổi lên trên lớp nền */
 main, header, section, .desktop-icons, .modal-backdrop {
   position: relative;
   z-index: 1;
@@ -94,9 +78,9 @@ main, header, section, .desktop-icons, .modal-backdrop {
   background: var(--win-bg);
   border-top: 2px solid #FFFFFF;
   border-left: 2px solid #FFFFFF;
-  border-right: 2px solid #5A5266;
-  border-bottom: 2px solid #5A5266;
-  box-shadow: 6px 8px 22px rgba(91, 44, 111, 0.16);
+  border-right: 2px solid #432B66;
+  border-bottom: 2px solid #432B66;
+  box-shadow: 0 10px 30px rgba(15, 6, 32, 0.55);
 }
 
 .win-titlebar {
@@ -193,7 +177,7 @@ main, header, section, .desktop-icons, .modal-backdrop {
   align-items: center;
   padding: 0 8px;
   z-index: 100;
-  box-shadow: 0 -2px 10px rgba(91, 44, 111, 0.08);
+  box-shadow: 0 -4px 16px rgba(15, 6, 32, 0.35);
 }
 
 .start-btn {
