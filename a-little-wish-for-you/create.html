@@ -1,153 +1,477 @@
-<!-- Lưu vào file create.html -->
 <!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Create_Card.app ✦ A Little Wish for You</title>
+  <title>Viết Thiệp Tốt Nghiệp — Make a Little Wish</title>
   <link rel="stylesheet" href="css/tokens.css" />
   <style>
-    .creator-layout {
-      max-width: 1200px; margin: 16px auto; padding: 0 14px;
-      display: grid; grid-template-columns: 300px 1fr 310px; gap: 16px; align-items: start;
+    .creator-container {
+      max-width: 1120px;
+      margin: 24px auto 84px;
+      padding: 0 16px;
     }
-    .panel-body { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
-    .control-group label { display: block; font-family: var(--font-pixel); font-size: 0.9rem; margin-bottom: 6px; color: #4a235a; }
-    .y2k-input, .y2k-textarea, .y2k-select {
-      width: 100%; padding: 8px; font-family: var(--font-body); font-size: 0.9rem; background: #fff;
-      border-top: 2px solid #808080; border-left: 2px solid #808080; border-right: 2px solid #fff; border-bottom: 2px solid #fff;
+
+    .creator-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.12fr;
+      gap: 20px;
+      align-items: start;
     }
-    .canvas-stage {
-      display: flex; flex-direction: column; align-items: center; padding: 16px;
-      background: repeating-conic-gradient(#e5dcf0 0% 25%, #f5f0fa 0% 50%) 50% / 20px 20px;
+
+    /* Cột trái: Khung xem trước thiệp */
+    .preview-pane {
+      position: sticky;
+      top: 20px;
     }
-    .canvas-wrapper {
-      width: 100%; max-width: 420px; aspect-ratio: 4 / 5;
-      box-shadow: 6px 8px 20px rgba(35, 31, 32, 0.35); border: 2px solid var(--ink-dark); background: #fff;
+
+    .preview-stage {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 460px;
+      background-image: radial-gradient(rgba(91, 44, 111, 0.14) 1px, transparent 1px);
+      background-size: 16px 16px;
     }
-    #wishCanvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
-    .swatch-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-    .swatch-btn { height: 32px; border: 2px solid #404040; cursor: pointer; }
-    .swatch-btn.active { outline: 2px solid #8a4fff; outline-offset: 1px; }
-    .frame-grid, .sticker-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    .item-btn {
-      padding: 6px; background: #fff; border: 1.5px solid #808080;
-      font-family: var(--font-pixel); font-size: 0.78rem; cursor: pointer; text-align: center;
+
+    .card-mockup {
+      width: 100%;
+      max-width: 340px;
+      background: #FFFDF9;
+      padding: 14px 14px 20px;
+      border: 1px solid #D6C8E8;
+      box-shadow: 0 10px 26px rgba(35, 17, 68, 0.22);
+      border-radius: 4px;
+      transition: background 0.25s ease;
     }
-    .item-btn:hover, .item-btn.active { background: var(--y2k-lavender); border-color: #4a235a; }
-    .checkbox-row { display: flex; align-items: flex-start; gap: 8px; font-size: 0.85rem; line-height: 1.35; }
-    @media (max-width: 1024px) { .creator-layout { grid-template-columns: 1fr; } .canvas-wrapper { max-width: 360px; } }
+
+    #preview-canvas {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      display: block;
+      border-radius: 3px;
+      background: #F4ECFA;
+      box-shadow: inset 0 0 0 1px rgba(91, 44, 111, 0.15);
+    }
+
+    .card-caption-preview {
+      margin-top: 14px;
+      text-align: center;
+    }
+
+    .preview-msg {
+      font-family: var(--font-hand);
+      font-size: 1.45rem;
+      line-height: 1.35;
+      color: var(--ink-dark);
+      word-break: break-word;
+      min-height: 42px;
+    }
+
+    .preview-sender {
+      margin-top: 8px;
+      font-family: var(--font-pixel);
+      font-size: 0.72rem;
+      color: #6B46C1;
+    }
+
+    /* Cột phải: Form tùy chỉnh */
+    .form-body {
+      padding: 18px 22px 24px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .form-label {
+      font-family: var(--font-pixel);
+      font-size: 0.78rem;
+      color: #3B1E6D;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Nút chọn ảnh đồng bộ style Y2K */
+    .file-upload-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    #photo-input {
+      display: none;
+    }
+
+    .file-name-badge {
+      font-size: 0.85rem;
+      color: #5A5266;
+      background: #FFFFFF;
+      padding: 6px 10px;
+      border: 1px dashed #9F7AEA;
+      border-radius: 4px;
+      flex: 1;
+      min-width: 160px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Thanh trượt ngang chọn 19 Nền khung có nút lướt trái/phải */
+    .bg-carousel-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #F8F4FC;
+      border: 1px solid #D8C8FF;
+      border-radius: 6px;
+      padding: 6px;
+    }
+
+    .carousel-nav-btn {
+      width: 28px;
+      height: 62px;
+      flex-shrink: 0;
+      padding: 0;
+      font-size: 0.8rem;
+    }
+
+    .bg-selector-track {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      flex: 1;
+      scrollbar-width: none;
+    }
+
+    .bg-selector-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    .bg-option-btn {
+      flex: 0 0 68px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 5px;
+      background: #FFFFFF;
+      border: 2px solid #D6D0C8;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: var(--font-pixel);
+      font-size: 0.62rem;
+      color: var(--ink-dark);
+      transition: all 0.15s ease;
+    }
+
+    .bg-option-btn:hover {
+      border-color: #9F7AEA;
+      transform: translateY(-1px);
+    }
+
+    .bg-option-btn.active {
+      border-color: #6B46C1;
+      background: #F3E8FF;
+      box-shadow: 0 0 0 2px rgba(107, 70, 193, 0.25);
+      font-weight: 700;
+    }
+
+    .bg-thumb {
+      width: 100%;
+      height: 38px;
+      border-radius: 4px;
+      object-fit: cover;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+    }
+
+    /* Hàng chọn 5 hình dáng khung */
+    .shape-selector-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .shape-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px 4px;
+      background: #FFFFFF;
+      border: 2px solid #D6D0C8;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: var(--font-pixel);
+      font-size: 0.66rem;
+      color: var(--ink-dark);
+      transition: all 0.15s ease;
+    }
+
+    .shape-btn:hover {
+      border-color: #9F7AEA;
+    }
+
+    .shape-btn.active {
+      border-color: #6B46C1;
+      background: #F3E8FF;
+      color: #4C1D95;
+      box-shadow: 0 0 0 2px rgba(107, 70, 193, 0.25);
+    }
+
+    .shape-icon {
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+
+    /* Ô nhập văn bản Y2K */
+    .input-y2k {
+      width: 100%;
+      padding: 9px 12px;
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      color: var(--ink-dark);
+      background: #FFFFFF;
+      border-top: 2px solid #7C738A;
+      border-left: 2px solid #7C738A;
+      border-right: 2px solid #D6D0C8;
+      border-bottom: 2px solid #D6D0C8;
+      outline: none;
+    }
+
+    .input-y2k:focus {
+      background: #FFFDFB;
+      border-top-color: #6B46C1;
+      border-left-color: #6B46C1;
+    }
+
+    textarea.input-y2k {
+      resize: vertical;
+      min-height: 92px;
+      line-height: 1.5;
+    }
+
+    /* Thanh điều chỉnh zoom ảnh */
+    .photo-adjust-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #F3E8FF;
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+    }
+
+    .photo-adjust-bar input[type="range"] {
+      flex: 1;
+      accent-color: #6B46C1;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.9rem;
+      line-height: 1.4;
+      cursor: pointer;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+      accent-color: #6B46C1;
+      flex-shrink: 0;
+    }
+
+    .submit-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .status-banner {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+
+    .status-banner.error {
+      display: block;
+      background: #FEE2E2;
+      border: 1px solid #EF4444;
+      color: #991B1B;
+    }
+
+    .status-banner.success {
+      display: block;
+      background: #DCFCE7;
+      border: 1px solid #22C55E;
+      color: #166534;
+    }
+
+    @media (max-width: 860px) {
+      .creator-grid {
+        grid-template-columns: 1fr;
+      }
+      .preview-pane {
+        position: static;
+      }
+      .shape-selector-row {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
   </style>
 </head>
 <body>
-  <main class="creator-layout">
-    <section class="win-box">
-      <div class="win-titlebar"><span>🎨 Toolbox.dll</span><div class="win-controls"><span class="win-ctrl-btn">×</span></div></div>
-      <div class="win-inset panel-body" style="margin: 6px;">
-        <div class="control-group">
-          <label>1. Màu nền giấy</label>
-          <div class="swatch-grid" id="bgSwatches">
-            <button type="button" class="swatch-btn active" data-color="#F7EBDD" style="background:#F7EBDD"></button>
-            <button type="button" class="swatch-btn" data-color="#D9C9EB" style="background:#D9C9EB"></button>
-            <button type="button" class="swatch-btn" data-color="#F3C9C5" style="background:#F3C9C5"></button>
-            <button type="button" class="swatch-btn" data-color="#F4D88D" style="background:#F4D88D"></button>
-            <button type="button" class="swatch-btn" data-color="#B9CBB5" style="background:#B9CBB5"></button>
-          </div>
-        </div>
-        <div class="control-group">
-          <label>2. Thêm ảnh kỷ niệm (<span id="photoCount">0</span>/3)</label>
-          <input type="file" id="photoUpload" accept="image/*" class="y2k-input" />
-        </div>
-        <div class="control-group">
-          <label>3. Khung ảnh (Custom Frame)</label>
-          <div class="frame-grid" id="frameSelector">
-            <button type="button" class="item-btn active" data-frame="none">Không khung</button>
-            <button type="button" class="item-btn" data-frame="y2k-star">✦ Y2K Star</button>
-            <button type="button" class="item-btn" data-frame="retro-win">🪟 Win98 Box</button>
-          </div>
-        </div>
-        <div class="control-group">
-          <label>4. Gắn Sticker</label>
-          <div class="sticker-grid" id="stickerSelector">
-            <button type="button" class="item-btn" data-sticker="💿">💿 Đĩa CD</button>
-            <button type="button" class="item-btn" data-sticker="✨">✨ Lấp lánh</button>
-            <button type="button" class="item-btn" data-sticker="🎓">🎓 Mũ TN</button>
-            <button type="button" class="item-btn" data-sticker="🦋">🦋 Bướm</button>
-            <button type="button" class="item-btn" data-sticker="💖">💖 Tim</button>
-            <button type="button" class="item-btn" data-sticker="🌸">🌸 Hoa</button>
-          </div>
-        </div>
-        <div class="control-group" style="border-top: 1px dashed #808080; padding-top: 10px;">
-          <label>Chỉnh phần tử đang chọn:</label>
-          <div style="display:flex; gap:6px; align-items:center; margin-bottom:6px;">
-            <span style="font-size:0.8rem;">Cỡ:</span>
-            <input type="range" id="scaleSlider" min="0.2" max="2.5" step="0.05" value="1" style="flex:1;" />
-          </div>
-          <div style="display:flex; gap:6px; align-items:center; margin-bottom:8px;">
-            <span style="font-size:0.8rem;">Xoay:</span>
-            <input type="range" id="rotateSlider" min="-180" max="180" step="5" value="0" style="flex:1;" />
-          </div>
-          <button type="button" id="deleteSelectedBtn" class="btn-y2k" style="padding:4px 10px; font-size:0.8rem; width:100%; justify-content:center;">🗑️ Xóa phần tử này</button>
-        </div>
-      </div>
-    </section>
 
-    <section class="win-box">
-      <div class="win-titlebar">
-        <span>🖼️ Card_Canvas_1080x1350.png</span>
-        <div class="win-controls"><a href="index.html" class="win-ctrl-btn" style="text-decoration:none;">×</a></div>
-      </div>
-      <div class="win-inset canvas-stage" style="margin: 6px;">
-        <div class="canvas-wrapper"><canvas id="wishCanvas" width="1080" height="1350"></canvas></div>
-        <div style="margin-top: 12px;"><button type="button" id="downloadPngBtn" class="btn-y2k">💾 Tải PNG (1080×1350)</button></div>
-      </div>
-    </section>
+  <main class="creator-container">
+    <div class="creator-grid">
 
-    <section class="win-box">
-      <div class="win-titlebar"><span>💌 Send_Wish.exe</span><div class="win-controls"><span class="win-ctrl-btn">×</span></div></div>
-      <form id="submitCardForm" class="win-inset panel-body" style="margin: 6px;">
-        <div class="control-group">
-          <label>Lời chúc tốt nghiệp * (Tối đa 1.000 ký tự)</label>
-          <textarea id="wishMessage" class="y2k-textarea" rows="5" maxlength="1000" placeholder="Viết lời chúc tại đây..." required></textarea>
-          <div style="text-align:right; font-size:0.75rem; color:#666;"><span id="charCount">0</span>/1000</div>
+      <!-- CỘT TRÁI: XEM TRƯỚC TẤM THIỆP -->
+      <section class="win-box preview-pane">
+        <div class="win-titlebar">
+          <span>🖼️ Live_Card_Preview.exe</span>
+          <div>
+            <span class="win-ctrl-btn">_</span>
+            <span class="win-ctrl-btn">□</span>
+          </div>
         </div>
-        <div class="control-group">
-          <label>Font chữ</label>
-          <select id="fontSelector" class="y2k-select">
-            <option value="'Caveat', cursive">Viết tay (Caveat)</option>
-            <option value="'DM Sans', sans-serif">Hiện đại (DM Sans)</option>
-            <option value="'Pixelify Sans', sans-serif">Retro Pixel Y2K</option>
-          </select>
+
+        <div class="win-inset preview-stage" style="margin: 6px;">
+          <div class="card-mockup" id="card-mockup">
+            <canvas id="preview-canvas" width="900" height="1200"></canvas>
+            <div class="card-caption-preview">
+              <div class="preview-msg" id="preview-msg">Chúc mừng tốt nghiệp nha! Chúc hành trình sắp tới thật rực rỡ ✦</div>
+              <div class="preview-sender" id="preview-sender">— TỪ: MỘT NGƯỜI BẠN</div>
+            </div>
+          </div>
         </div>
-        <div class="control-group">
-          <label>Tên người gửi</label>
-          <input type="text" id="senderName" class="y2k-input" placeholder="VD: Minh Anh" />
-          <label class="checkbox-row" style="margin-top:6px; font-family:var(--font-body);">
-            <input type="checkbox" id="displayAnonymously" /><span>Hiển thị ẩn danh</span>
+      </section>
+
+      <!-- CỘT PHẢI: TÙY CHỈNH KHUNG & LỜI CHÚC -->
+      <section class="win-box">
+        <div class="win-titlebar">
+          <span>🪄 Create_Graduation_Wish.app</span>
+          <a href="index.html" class="win-ctrl-btn" title="Về trang chủ" style="text-decoration:none;">×</a>
+        </div>
+
+        <form id="wish-form" class="win-inset form-body" style="margin: 6px;">
+
+          <!-- 1. CHỌN ẢNH KỶ NIỆM -->
+          <div class="form-group">
+            <label class="form-label">
+              <span>1. CHỌN ẢNH KỶ NIỆM</span>
+              <span style="font-family: var(--font-sans); font-size: 0.78rem; color: #6B46C1;">Kéo ảnh trên khung để căn chỉnh</span>
+            </label>
+            <div class="file-upload-row">
+              <label for="photo-input" class="btn-y2k">📷 CHỌN ẢNH</label>
+              <input type="file" id="photo-input" accept="image/*" />
+              <span class="file-name-badge" id="file-name-label">Chưa chọn ảnh (đang dùng ảnh mẫu)</span>
+            </div>
+
+            <!-- Thanh thu phóng ảnh cho khớp khung -->
+            <div class="photo-adjust-bar">
+              <span>🔍 Thu phóng ảnh:</span>
+              <input type="range" id="photo-zoom" min="0.6" max="2.2" step="0.05" value="1" />
+              <span id="zoom-val">100%</span>
+            </div>
+          </div>
+
+          <!-- 2. CHỌN NỀN KHUNG (THANH TRƯỢT NGANG 19 MẪU) -->
+          <div class="form-group">
+            <label class="form-label">
+              <span>2. CHỌN NỀN KHUNG (19 MẪU)</span>
+              <span id="selected-bg-name" style="font-family: var(--font-sans); font-size: 0.78rem; color: #6B46C1;">Đang chọn: Nền 1</span>
+            </label>
+            <div class="bg-carousel-wrapper">
+              <button type="button" id="bg-prev-btn" class="btn-y2k carousel-nav-btn" title="Lướt sang trái">◀</button>
+              <div class="bg-selector-track" id="bg-selector-grid"></div>
+              <button type="button" id="bg-next-btn" class="btn-y2k carousel-nav-btn" title="Lướt sang phải">▶</button>
+            </div>
+          </div>
+
+          <!-- 3. CHỌN DÁNG KHUNG ẢNH -->
+          <div class="form-group">
+            <label class="form-label">3. CHỌN HÌNH DÁNG KHUNG</label>
+            <div class="shape-selector-row" id="shape-selector-row">
+              <button type="button" class="shape-btn active" data-shape="rect">
+                <span class="shape-icon">▯</span>
+                <span>Chữ nhật</span>
+              </button>
+              <button type="button" class="shape-btn" data-shape="square">
+                <span class="shape-icon">□</span>
+                <span>Vuông</span>
+              </button>
+              <button type="button" class="shape-btn" data-shape="circle">
+                <span class="shape-icon">○</span>
+                <span>Tròn</span>
+              </button>
+              <button type="button" class="shape-btn" data-shape="heart">
+                <span class="shape-icon">♡</span>
+                <span>Trái tim</span>
+              </button>
+              <button type="button" class="shape-btn" data-shape="flower">
+                <span class="shape-icon">✿</span>
+                <span>Bông hoa</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 4. LỜI CHÚC TỐT NGHIỆP -->
+          <div class="form-group">
+            <label class="form-label" for="message-input">
+              <span>4. LỜI CHÚC TỐT NGHIỆP *</span>
+              <span id="char-count" style="font-family: var(--font-sans); font-size: 0.78rem;">0 / 400</span>
+            </label>
+            <textarea id="message-input" class="input-y2k" maxlength="400" required placeholder="Viết lời chúc của bạn tại đây..."></textarea>
+          </div>
+
+          <!-- 5. TÊN NGƯỜI GỬI -->
+          <div class="form-group">
+            <label class="form-label" for="sender-input">5. TÊN CỦA BẠN (HOẶC BIỆT DANH)</label>
+            <input type="text" id="sender-input" class="input-y2k" maxlength="60" placeholder="Ví dụ: Minh Anh, Bạn cùng bàn..." />
+          </div>
+
+          <!-- 6. CHẾ ĐỘ HIỂN THỊ -->
+          <label class="checkbox-row">
+            <input type="checkbox" id="is-public-check" checked />
+            <span><b>Công khai</b> (Hiển thị trên bảng lưu niệm <i>The Wall</i> sau khi được duyệt)</span>
           </label>
-        </div>
-        <div class="control-group">
-          <label>Instagram Username</label>
-          <input type="text" id="instagramHandle" class="y2k-input" placeholder="@username" />
-        </div>
-        <div class="control-group">
-          <label>Chế độ hiển thị *</label>
-          <select id="visibilitySelect" class="y2k-select" required>
-            <option value="PUBLIC">🌍 Công khai (Lên The Wall sau khi duyệt)</option>
-            <option value="PRIVATE">🔒 Riêng tư (Chỉ chủ web xem được)</option>
-          </select>
-        </div>
-        <label class="checkbox-row"><input type="checkbox" id="allowStory" /><span>Cho phép chia sẻ thiệp này lên Story</span></label>
-        <label class="checkbox-row"><input type="checkbox" id="confirmRights" required /><span>Tôi xác nhận có quyền sử dụng nội dung và ảnh *</span></label>
-        <button type="submit" class="btn-y2k primary" style="width:100%; justify-content:center;">🚀 Gửi Thiệp Tốt Nghiệp</button>
-      </form>
-    </section>
+
+          <div id="form-status" class="status-banner"></div>
+
+          <div class="submit-row">
+            <button type="submit" id="submit-btn" class="btn-y2k primary" style="flex: 1;">
+              ✨ GỬI THIỆP TỐT NGHIỆP
+            </button>
+            <a href="index.html" class="btn-y2k">HỦY</a>
+          </div>
+
+        </form>
+      </section>
+
+    </div>
   </main>
 
   <footer class="taskbar">
-    <a href="index.html" class="start-btn">🏠 Home</a>
-    <div class="taskbar-tray">Canvas: 1080 × 1350 px</div>
+    <a href="index.html" class="start-btn">🏠 TRANG CHỦ</a>
+    <div class="taskbar-tray">🪄 CARD CREATOR STUDIO</div>
   </footer>
+
   <script src="js/creator.js"></script>
 </body>
 </html>

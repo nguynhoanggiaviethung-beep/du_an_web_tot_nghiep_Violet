@@ -1,437 +1,431 @@
-const canvas = document.getElementById('wishCanvas');
+// Tự động tạo danh sách 19 nền từ assets/frames/nen-1.png đến nen-19.png
+const TOTAL_FRAME_BGS = 19;
+const FALLBACK_COLORS = [
+  '#FAF5EB', '#E9D8FD', '#FCE7F3', '#E0F2FE', '#FEF3C7',
+  '#F3E8FF', '#DCFCE7', '#FFE4E6', '#EDE9FE', '#FAE8FF'
+];
+
+const FRAME_BACKGROUNDS = Array.from({ length: TOTAL_FRAME_BGS }, (_, idx) => {
+  const num = idx + 1;
+  return {
+    id: `nen-${num}`,
+    label: `Nền ${num}`,
+    src: `assets/frames/nen-${num}.png`,
+    fallbackColor: FALLBACK_COLORS[idx % FALLBACK_COLORS.length]
+  };
+});
+
+const state = {
+  selectedBg: FRAME_BACKGROUNDS[0],
+  selectedShape: 'rect', // 'rect' | 'square' | 'circle' | 'heart' | 'flower'
+  bgImageObj: null,
+  userImageObj: null,
+  zoom: 1,
+  offsetX: 0,
+  offsetY: 0,
+  isDragging: false,
+  dragStartX: 0,
+  dragStartY: 0
+};
+
+const canvas = document.getElementById('preview-canvas');
 const ctx = canvas.getContext('2d');
 
-// Trạng thái thiết kế chuẩn (sẽ lưu thành design_json trong D1)
-const state = {
-  bgColor: '#F7EBDD',
-  frameId: 'none',
-  message: '',
-  fontFamily: "'Caveat', cursive",
-  senderName: '',
-  isAnonymous: false,
-  items: [], // Chứa ảnh (tối đa 3) và sticker
-  selectedId: null
-};
+// Khởi tạo thanh trượt ngang chọn 19 nền + 2 nút lướt trái/phải
+function initBgSelector() {
+  const track = document.getElementById('bg-selector-grid');
+  const prevBtn = document.getElementById('bg-prev-btn');
+  const nextBtn = document.getElementById('bg-next-btn');
+  const bgNameLabel = document.getElementById('selected-bg-name');
 
-// Danh sách khung ảnh tự thiết kế (Sau này bạn thay bằng đường dẫn file PNG của bạn trong assets/frames/)
-const FRAMES = {
-  none: null,
-  'y2k-star': createDemoFrameSVG('#8A4FFF', '✦ GRADUATION 2026 ✦'),
-  'retro-win': createDemoFrameSVG('#3A6EA5', '🪟 A_Little_Wish.exe')
-};
+  track.innerHTML = '';
 
-function createDemoFrameSVG(color, label) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">
-    <rect x="24" y="24" width="1032" height="1302" rx="28" fill="none" stroke="${color}" stroke-width="24"/>
-    <rect x="48" y="48" width="984" height="64" rx="12" fill="${color}"/>
-    <text x="80" y="90" fill="#ffffff" font-family="monospace" font-size="32" font-weight="bold">${label}</text>
-    <text x="980" y="90" fill="#ffffff" font-family="monospace" font-size="32" font-weight="bold">[ _ ] [ X ]</text>
-  </svg>`;
-  const img = new Image();
-  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-  img.onload = () => render();
-  return img;
+  FRAME_BACKGROUNDS.forEach((bg, index) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'bg-option-btn' + (index === 0 ? ' active' : '');
+
+    const img = document.createElement('img');
+    img.src = bg.src;
+    img.alt = bg.label;
+    img.className = 'bg-thumb';
+
+    const fallbackDiv = document.createElement('div');
+    fallbackDiv.style.cssText = `display:none; width:100%; height:38px; border-radius:4px; background:${bg.fallbackColor};`;
+
+    // Tự động thử đuôi .jpg hoặc .webp nếu file gốc không phải .png
+    let extStep = 0;
+    img.onerror = () => {
+      extStep++;
+      if (extStep === 1) {
+        bg.src = `assets/frames/${bg.id}.jpg`;
+        img.src = bg.src;
+      } else if (extStep === 2) {
+        bg.src = `assets/frames/${bg.id}.webp`;
+        img.src = bg.src;
+      } else {
+        img.style.display = 'none';
+        fallbackDiv.style.display = 'block';
+      }
+    };
+
+    const span = document.createElement('span');
+    span.textContent = bg.label;
+
+    btn.appendChild(img);
+    btn.appendChild(fallbackDiv);
+    btn.appendChild(span);
+
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.bg-option-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (bgNameLabel) bgNameLabel.textContent = `Đang chọn: ${bg.label}`;
+      btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      selectBackground(bg);
+    });
+
+    track.appendChild(btn);
+  });
+
+  if (prevBtn && nextBtn) {
+    prevBtn.addEventListener('click', () => {
+      track.scrollBy({ left: -220, behavior: 'smooth' });
+    });
+    nextBtn.addEventListener('click', () => {
+      track.scrollBy({ left: 220, behavior: 'smooth' });
+    });
+  }
+
+  selectBackground(FRAME_BACKGROUNDS[0]);
 }
 
-// Hàm vẽ toàn bộ 4 lớp lên Canvas 1080x1350
-function render() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+function selectBackground(bg) {
+  state.selectedBg = bg;
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = () => {
+    state.bgImageObj = img;
+    renderCanvas();
+  };
+  img.onerror = () => {
+    state.bgImageObj = null;
+    renderCanvas();
+  };
+  img.src = bg.src;
+}
 
-  // LỚP 1: Nền giấy + họa tiết chấm bi Y2K nhẹ
-  ctx.fillStyle = state.bgColor;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+// Khởi tạo nút chọn 5 dáng khung
+function initShapeSelector() {
+  const buttons = document.querySelectorAll('.shape-btn');
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      buttons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.selectedShape = btn.dataset.shape;
+      renderCanvas();
+    });
+  });
+}
 
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
-  for (let x = 40; x < canvas.width; x += 60) {
-    for (let y = 40; y < canvas.height; y += 60) {
-      ctx.beginPath();
-      ctx.arc(x, y, 4, 0, Math.PI * 2);
-      ctx.fill();
+// Tạo ảnh mẫu mặc định để khung preview luôn đẹp ngay khi mới mở trang
+function createPlaceholderPhoto() {
+  const tempCanvas = document.createElement('canvas');
+  tempCanvas.width = 600;
+  tempCanvas.height = 600;
+  const tctx = tempCanvas.getContext('2d');
+
+  const grad = tctx.createLinearGradient(0, 0, 600, 600);
+  grad.addColorStop(0, '#E9D5FF');
+  grad.addColorStop(0.5, '#F5D0FE');
+  grad.addColorStop(1, '#FDE68A');
+  tctx.fillStyle = grad;
+  tctx.fillRect(0, 0, 600, 600);
+
+  tctx.fillStyle = '#4C1D95';
+  tctx.font = 'bold 34px sans-serif';
+  tctx.textAlign = 'center';
+  tctx.fillText('🎓 GRADUATION 2026', 300, 285);
+  tctx.font = '24px sans-serif';
+  tctx.fillText('Chọn ảnh kỷ niệm của bạn', 300, 330);
+
+  const img = new Image();
+  img.onload = () => {
+    state.userImageObj = img;
+    renderCanvas();
+  };
+  img.src = tempCanvas.toDataURL();
+}
+
+// Vẽ đường dẫn hình học (Path) cho 5 kiểu khung
+function traceFrameShapePath(c, shape, w, h) {
+  const cx = w / 2;
+  const cy = h / 2;
+  c.beginPath();
+
+  if (shape === 'rect') {
+    const rw = w * 0.72;
+    const rh = h * 0.76;
+    const x = cx - rw / 2;
+    const y = cy - rh / 2;
+    c.roundRect(x, y, rw, rh, 28);
+  } else if (shape === 'square') {
+    const size = w * 0.74;
+    const x = cx - size / 2;
+    const y = cy - size / 2;
+    c.roundRect(x, y, size, size, 24);
+  } else if (shape === 'circle') {
+    const r = w * 0.37;
+    c.arc(cx, cy, r, 0, Math.PI * 2);
+  } else if (shape === 'heart') {
+    const scale = w * 0.0235;
+    const topY = cy - 6.2 * scale;
+    c.moveTo(cx, topY + 3.2 * scale);
+    c.bezierCurveTo(cx, topY, cx - 7.5 * scale, topY, cx - 7.5 * scale, topY + 5.2 * scale);
+    c.bezierCurveTo(cx - 7.5 * scale, topY + 10.2 * scale, cx, topY + 14.2 * scale, cx, topY + 17.5 * scale);
+    c.bezierCurveTo(cx, topY + 14.2 * scale, cx + 7.5 * scale, topY + 10.2 * scale, cx + 7.5 * scale, topY + 5.2 * scale);
+    c.bezierCurveTo(cx + 7.5 * scale, topY, cx, topY, cx, topY + 3.2 * scale);
+  } else if (shape === 'flower') {
+    const petals = 6;
+    const baseR = w * 0.31;
+    const lobeAmp = w * 0.068;
+    const steps = 180;
+    for (let i = 0; i <= steps; i++) {
+      const theta = (i / steps) * Math.PI * 2;
+      const r = baseR + lobeAmp * Math.cos(petals * theta);
+      const px = cx + r * Math.cos(theta);
+      const py = cy + r * Math.sin(theta);
+      if (i === 0) c.moveTo(px, py);
+      else c.lineTo(px, py);
     }
   }
 
-  // LỚP 2: Vẽ các ảnh kỷ niệm người dùng tải lên
-  state.items
-    .filter(item => item.type === 'photo')
-    .forEach(item => drawTransformableItem(item));
-
-  // LỚP 3: Vẽ Khung ảnh PNG tự thiết kế đè lên viền ảnh
-  const activeFrame = FRAMES[state.frameId];
-  if (activeFrame && activeFrame.complete) {
-    ctx.drawImage(activeFrame, 0, 0, canvas.width, canvas.height);
-  }
-
-  // LỚP 4A: Vẽ hộp lời chúc & tên người gửi
-  drawMessageBox();
-
-  // LỚP 4B: Vẽ các Sticker trang trí trên cùng
-  state.items
-    .filter(item => item.type === 'sticker')
-    .forEach(item => drawTransformableItem(item));
+  c.closePath();
 }
 
-function drawTransformableItem(item) {
-  ctx.save();
-  ctx.translate(item.x, item.y);
-  ctx.rotate((item.rotation * Math.PI) / 180);
-  ctx.scale(item.scale, item.scale);
+// Vẽ toàn bộ tấm thiệp lên Canvas
+function renderCanvas() {
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
 
-  if (item.type === 'photo' && item.img) {
-    const pad = 18;
-    ctx.fillStyle = '#ffffff';
-    ctx.shadowColor = 'rgba(0,0,0,0.2)';
-    ctx.shadowBlur = 16;
-    ctx.fillRect(-item.w / 2 - pad, -item.h / 2 - pad, item.w + pad * 2, item.h + pad * 2 + 24);
-    ctx.shadowBlur = 0;
-    ctx.drawImage(item.img, -item.w / 2, -item.h / 2, item.w, item.h);
-  } else if (item.type === 'sticker') {
-    ctx.font = '110px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(item.emoji, 0, 0);
+  // 1. Vẽ lớp Nền khung (Nền 1 -> Nền 19)
+  if (state.bgImageObj) {
+    const imgRatio = state.bgImageObj.width / state.bgImageObj.height;
+    const canvasRatio = w / h;
+    let dw, dh, dx, dy;
+    if (imgRatio > canvasRatio) {
+      dh = h;
+      dw = h * imgRatio;
+      dx = (w - dw) / 2;
+      dy = 0;
+    } else {
+      dw = w;
+      dh = w / imgRatio;
+      dx = 0;
+      dy = (h - dh) / 2;
+    }
+    ctx.drawImage(state.bgImageObj, dx, dy, dw, dh);
+  } else {
+    ctx.fillStyle = state.selectedBg.fallbackColor || '#FAF5EB';
+    ctx.fillRect(0, 0, w, h);
   }
 
-  // Khung chọn nét đứt khi đang thao tác
-  if (item.id === state.selectedId) {
-    ctx.strokeStyle = '#8A4FFF';
-    ctx.lineWidth = 4;
-    ctx.setLineDash([12, 8]);
-    const boxW = item.type === 'photo' ? item.w + 44 : 130;
-    const boxH = item.type === 'photo' ? item.h + 68 : 130;
-    ctx.strokeRect(-boxW / 2, -boxH / 2, boxW, boxH);
-  }
-
-  ctx.restore();
-}
-
-function drawMessageBox() {
-  const msg = state.message.trim() || 'Chúc mừng tốt nghiệp! Viết lời chúc của bạn ở cột bên phải nhé ✨';
-  const author = state.isAnonymous
-    ? '— Ẩn danh'
-    : state.senderName.trim()
-      ? `— ${state.senderName.trim()}`
-      : '';
-
-  const boxX = 90;
-  const boxY = 860;
-  const boxW = 900;
-  const boxH = 390;
-
+  // 2. Đổ bóng nhẹ phía dưới lỗ khung
   ctx.save();
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
-  ctx.strokeStyle = '#373230';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.roundRect(boxX, boxY, boxW, boxH, 20);
+  traceFrameShapePath(ctx, state.selectedShape, w, h);
+  ctx.shadowColor = 'rgba(59, 30, 109, 0.28)';
+  ctx.shadowBlur = 24;
+  ctx.shadowOffsetY = 8;
+  ctx.fillStyle = '#FFFFFF';
   ctx.fill();
+  ctx.restore();
+
+  // 3. Cắt theo hình dáng khung và vẽ ảnh của người dùng vào bên trong
+  ctx.save();
+  traceFrameShapePath(ctx, state.selectedShape, w, h);
+  ctx.clip();
+
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, w, h);
+
+  if (state.userImageObj) {
+    const img = state.userImageObj;
+    const targetBox = w * 0.78;
+    const baseScale = Math.max(targetBox / img.width, (h * 0.78) / img.height);
+    const finalScale = baseScale * state.zoom;
+
+    const drawW = img.width * finalScale;
+    const drawH = img.height * finalScale;
+    const drawX = (w - drawW) / 2 + state.offsetX;
+    const drawY = (h - drawH) / 2 + state.offsetY;
+
+    ctx.drawImage(img, drawX, drawY, drawW, drawH);
+  }
+  ctx.restore();
+
+  // 4. Vẽ viền đôi vàng kem quanh mép khung
+  ctx.save();
+  traceFrameShapePath(ctx, state.selectedShape, w, h);
+  ctx.lineWidth = 10;
+  ctx.strokeStyle = '#FFFDF9';
   ctx.stroke();
 
-  ctx.fillStyle = '#231F20';
-  const isHandwriting = state.fontFamily.includes('Caveat');
-  const fontSize = isHandwriting ? 48 : 34;
-  ctx.font = `${fontSize}px ${state.fontFamily}`;
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'top';
-
-  wrapText(ctx, msg, boxX + 40, boxY + 36, boxW - 80, fontSize * 1.25, 6);
-
-  if (author) {
-    ctx.font = `bold 32px 'DM Sans', sans-serif`;
-    ctx.textAlign = 'right';
-    ctx.fillStyle = '#5B2C6F';
-    ctx.fillText(author, boxX + boxW - 40, boxY + boxH - 55);
-  }
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#C9A86A';
+  ctx.stroke();
   ctx.restore();
 }
 
-function wrapText(context, text, x, y, maxWidth, lineHeight, maxLines) {
-  const paragraphs = text.split('\n');
-  let lineCount = 0;
+// Lắng nghe sự kiện tải ảnh, thu phóng, kéo chỉnh vị trí ảnh và nhập chữ
+function bindEvents() {
+  const photoInput = document.getElementById('photo-input');
+  const fileNameLabel = document.getElementById('file-name-label');
+  const zoomSlider = document.getElementById('photo-zoom');
+  const zoomVal = document.getElementById('zoom-val');
+  const msgInput = document.getElementById('message-input');
+  const senderInput = document.getElementById('sender-input');
+  const charCount = document.getElementById('char-count');
 
-  for (let p = 0; p < paragraphs.length; p++) {
-    const words = paragraphs[p].split(' ');
-    let line = '';
+  photoInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    fileNameLabel.textContent = file.name;
 
-    for (let n = 0; n < words.length; n++) {
-      const testLine = line + words[n] + ' ';
-      const metrics = context.measureText(testLine);
-      if (metrics.width > maxWidth && n > 0) {
-        context.fillText(line, x, y);
-        line = words[n] + ' ';
-        y += lineHeight;
-        lineCount++;
-        if (lineCount >= maxLines) return;
-      } else {
-        line = testLine;
-      }
-    }
-    context.fillText(line, x, y);
-    y += lineHeight;
-    lineCount++;
-    if (lineCount >= maxLines) return;
-  }
-}
-
-// --- SỰ KIỆN TƯƠNG TÁC ---
-
-// 1. Đổi màu nền
-document.querySelectorAll('#bgSwatches .swatch-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('#bgSwatches .swatch-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    state.bgColor = btn.dataset.color;
-    render();
-  });
-});
-
-// 2. Upload & nén ảnh tự động (Tối đa 3 ảnh)
-document.getElementById('photoUpload').addEventListener('change', (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-
-  const photoItems = state.items.filter(i => i.type === 'photo');
-  if (photoItems.length >= 3) {
-    alert('Bạn chỉ có thể thêm tối đa 3 ảnh cho mỗi tấm thiệp!');
-    e.target.value = '';
-    return;
-  }
-
-  const reader = new FileReader();
-  reader.onload = (event) => {
-    const img = new Image();
-    img.onload = () => {
-      const maxW = 480;
-      const ratio = maxW / img.width;
-      const w = maxW;
-      const h = img.height * ratio;
-
-      const newItem = {
-        id: 'photo_' + Date.now(),
-        type: 'photo',
-        img,
-        x: 340 + photoItems.length * 180,
-        y: 440 + photoItems.length * 40,
-        w,
-        h,
-        scale: 1,
-        rotation: (photoItems.length - 1) * 6
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        state.userImageObj = img;
+        state.zoom = 1;
+        state.offsetX = 0;
+        state.offsetY = 0;
+        zoomSlider.value = 1;
+        zoomVal.textContent = '100%';
+        renderCanvas();
       };
-
-      state.items.push(newItem);
-      state.selectedId = newItem.id;
-      document.getElementById('photoCount').textContent = photoItems.length + 1;
-      syncSliders();
-      render();
+      img.src = ev.target.result;
     };
-    img.src = event.target.result;
-  };
-  reader.readAsDataURL(file);
-  e.target.value = '';
-});
-
-// 3. Chọn khung ảnh
-document.querySelectorAll('#frameSelector .item-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('#frameSelector .item-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    state.frameId = btn.dataset.frame;
-    render();
+    reader.readAsDataURL(file);
   });
-});
 
-// 4. Thêm Sticker
-document.querySelectorAll('#stickerSelector .item-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const newSticker = {
-      id: 'sticker_' + Date.now(),
-      type: 'sticker',
-      emoji: btn.dataset.sticker,
-      x: 540 + (Math.random() * 200 - 100),
-      y: 350 + (Math.random() * 200 - 100),
-      scale: 1,
-      rotation: Math.floor(Math.random() * 30 - 15)
-    };
-    state.items.push(newSticker);
-    state.selectedId = newSticker.id;
-    syncSliders();
-    render();
+  zoomSlider.addEventListener('input', (e) => {
+    state.zoom = parseFloat(e.target.value);
+    zoomVal.textContent = Math.round(state.zoom * 100) + '%';
+    renderCanvas();
   });
-});
 
-// 5. Kéo thả phần tử trên Canvas (Chuột & cảm ứng điện thoại)
-let isDragging = false;
-let dragOffsetX = 0;
-let dragOffsetY = 0;
+  // Kéo chuột hoặc chạm tay trên màn hình cảm ứng để căn chỉnh vị trí ảnh
+  canvas.style.cursor = 'grab';
+  canvas.addEventListener('mousedown', (e) => {
+    state.isDragging = true;
+    state.dragStartX = e.clientX - state.offsetX;
+    state.dragStartY = e.clientY - state.offsetY;
+    canvas.style.cursor = 'grabbing';
+  });
 
-function getCanvasCoords(e) {
-  const rect = canvas.getBoundingClientRect();
-  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-  return {
-    x: ((clientX - rect.left) / rect.width) * canvas.width,
-    y: ((clientY - rect.top) / rect.height) * canvas.height
-  };
-}
+  window.addEventListener('mousemove', (e) => {
+    if (!state.isDragging) return;
+    state.offsetX = e.clientX - state.dragStartX;
+    state.offsetY = e.clientY - state.dragStartY;
+    renderCanvas();
+  });
 
-function handlePointerDown(e) {
-  const pos = getCanvasCoords(e);
-  for (let i = state.items.length - 1; i >= 0; i--) {
-    const item = state.items[i];
-    const hitRadius = item.type === 'photo' ? (item.w * item.scale) / 2 : 70 * item.scale;
-    if (Math.hypot(pos.x - item.x, pos.y - item.y) <= hitRadius) {
-      state.selectedId = item.id;
-      isDragging = true;
-      dragOffsetX = pos.x - item.x;
-      dragOffsetY = pos.y - item.y;
-      syncSliders();
-      render();
+  window.addEventListener('mouseup', () => {
+    if (state.isDragging) {
+      state.isDragging = false;
+      canvas.style.cursor = 'grab';
+    }
+  });
+
+  canvas.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) return;
+    state.isDragging = true;
+    state.dragStartX = e.touches[0].clientX - state.offsetX;
+    state.dragStartY = e.touches[0].clientY - state.offsetY;
+  }, { passive: true });
+
+  window.addEventListener('touchmove', (e) => {
+    if (!state.isDragging || e.touches.length !== 1) return;
+    state.offsetX = e.touches[0].clientX - state.dragStartX;
+    state.offsetY = e.touches[0].clientY - state.dragStartY;
+    renderCanvas();
+  }, { passive: true });
+
+  window.addEventListener('touchend', () => {
+    state.isDragging = false;
+  });
+
+  // Cập nhật lời chúc & tên người gửi trực tiếp bên dưới ảnh
+  msgInput.addEventListener('input', () => {
+    const val = msgInput.value.trim();
+    charCount.textContent = `${msgInput.value.length} / 400`;
+    document.getElementById('preview-msg').textContent =
+      val || 'Chúc mừng tốt nghiệp nha! Chúc hành trình sắp tới thật rực rỡ ✦';
+  });
+
+  senderInput.addEventListener('input', () => {
+    const val = senderInput.value.trim();
+    document.getElementById('preview-sender').textContent =
+      val ? `— TỪ: ${val.toUpperCase()}` : '— TỪ: MỘT NGƯỜI BẠN';
+  });
+
+  // Gửi Thiệp lên Cloudflare Worker (/api/wishes)
+  document.getElementById('wish-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const statusBox = document.getElementById('form-status');
+    const submitBtn = document.getElementById('submit-btn');
+
+    const message = msgInput.value.trim();
+    if (!message) {
+      statusBox.className = 'status-banner error';
+      statusBox.textContent = 'Vui lòng nhập lời chúc tốt nghiệp trước khi gửi nhé!';
       return;
     }
-  }
-  state.selectedId = null;
-  render();
-}
 
-function handlePointerMove(e) {
-  if (!isDragging || !state.selectedId) return;
-  e.preventDefault();
-  const pos = getCanvasCoords(e);
-  const item = state.items.find(i => i.id === state.selectedId);
-  if (item) {
-    item.x = pos.x - dragOffsetX;
-    item.y = pos.y - dragOffsetY;
-    render();
-  }
-}
+    submitBtn.disabled = true;
+    submitBtn.textContent = '⏳ ĐANG GHÉP KHUNG & GỬI...';
+    statusBox.className = 'status-banner';
 
-function handlePointerUp() {
-  isDragging = false;
-}
-
-canvas.addEventListener('mousedown', handlePointerDown);
-window.addEventListener('mousemove', handlePointerMove);
-window.addEventListener('mouseup', handlePointerUp);
-
-canvas.addEventListener('touchstart', handlePointerDown, { passive: false });
-window.addEventListener('touchmove', handlePointerMove, { passive: false });
-window.addEventListener('touchend', handlePointerUp);
-
-// 6. Thanh trượt Phóng to / Xoay / Xóa
-function syncSliders() {
-  const item = state.items.find(i => i.id === state.selectedId);
-  if (!item) return;
-  document.getElementById('scaleSlider').value = item.scale;
-  document.getElementById('rotateSlider').value = item.rotation;
-}
-
-document.getElementById('scaleSlider').addEventListener('input', (e) => {
-  const item = state.items.find(i => i.id === state.selectedId);
-  if (item) {
-    item.scale = parseFloat(e.target.value);
-    render();
-  }
-});
-
-document.getElementById('rotateSlider').addEventListener('input', (e) => {
-  const item = state.items.find(i => i.id === state.selectedId);
-  if (item) {
-    item.rotation = parseInt(e.target.value, 10);
-    render();
-  }
-});
-
-document.getElementById('deleteSelectedBtn').addEventListener('click', () => {
-  if (!state.selectedId) return;
-  state.items = state.items.filter(i => i.id !== state.selectedId);
-  state.selectedId = null;
-  document.getElementById('photoCount').textContent = state.items.filter(i => i.type === 'photo').length;
-  render();
-});
-
-// 7. Cập nhật chữ & thông tin người gửi theo thời gian thực
-document.getElementById('wishMessage').addEventListener('input', (e) => {
-  state.message = e.target.value;
-  document.getElementById('charCount').textContent = e.target.value.length;
-  render();
-});
-
-document.getElementById('fontSelector').addEventListener('change', (e) => {
-  state.fontFamily = e.target.value;
-  render();
-});
-
-document.getElementById('senderName').addEventListener('input', (e) => {
-  state.senderName = e.target.value;
-  render();
-});
-
-document.getElementById('displayAnonymously').addEventListener('change', (e) => {
-  state.isAnonymous = e.target.checked;
-  render();
-});
-
-// 8. Xuất file PNG 1080x1350 sắc nét (Tắt viền chọn trước khi xuất)
-document.getElementById('downloadPngBtn').addEventListener('click', () => {
-  const prevSelected = state.selectedId;
-  state.selectedId = null;
-  render();
-
-  const link = document.createElement('a');
-  link.download = `graduation-wish-${Date.now()}.png`;
-  link.href = canvas.toDataURL('image/png');
-  link.click();
-
-  state.selectedId = prevSelected;
-  render();
-});
-
-// 9. Gửi Thiệp lên Cloudflare Workers API (/api/cards)
-document.getElementById('submitCardForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const submitBtn = e.target.querySelector('button[type="submit"]');
-  submitBtn.disabled = true;
-  submitBtn.textContent = '⏳ Đang gửi thiệp...';
-
-  const prevSelected = state.selectedId;
-  state.selectedId = null;
-  render();
-
-  canvas.toBlob(async (blob) => {
     try {
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png', 0.92));
+
       const formData = new FormData();
-      formData.append('sender_name', document.getElementById('senderName').value.trim());
-      formData.append('display_anonymously', state.isAnonymous ? '1' : '0');
-      formData.append('instagram_handle', document.getElementById('instagramHandle').value.trim());
-      formData.append('message', state.message.trim());
-      formData.append('visibility', document.getElementById('visibilitySelect').value);
-      formData.append('allow_story', document.getElementById('allowStory').checked ? '1' : '0');
-      formData.append('design_json', JSON.stringify({
-        bgColor: state.bgColor,
-        frameId: state.frameId,
-        fontFamily: state.fontFamily,
-        items: state.items.map(({ img, ...rest }) => rest)
-      }));
-      formData.append('card_png', blob, 'card.png');
+      formData.append('sender_name', senderInput.value.trim() || 'Ẩn danh');
+      formData.append('message', message);
+      formData.append('is_public', document.getElementById('is-public-check').checked ? '1' : '0');
+      formData.append('frame_bg', state.selectedBg.id);
+      formData.append('frame_shape', state.selectedShape);
+      if (blob) {
+        formData.append('photos', blob, `wish-${Date.now()}.png`);
+      }
 
-      const res = await fetch('/api/cards', { method: 'POST', body: formData });
-      const data = await res.json();
+      const res = await fetch('/api/wishes', {
+        method: 'POST',
+        body: formData
+      });
 
-      if (!res.ok) throw new Error(data.error || 'Gửi thất bại');
+      if (!res.ok) {
+        throw new Error('Không thể gửi thiệp lúc này, vui lòng thử lại.');
+      }
 
-      const msgNote = data.visibility === 'PUBLIC'
-        ? 'Thiệp của bạn sẽ xuất hiện trên The Wall sau khi được duyệt!'
-        : 'Thiệp riêng tư của bạn đã được gửi an toàn đến chủ nhân website!';
-      alert(`🎉 Gửi thiệp thành công!\n\n${msgNote}\nBạn có thể bấm nút "Tải PNG" để lưu kỷ niệm nhé.`);
+      statusBox.className = 'status-banner success';
+      statusBox.textContent = '🎉 Đã gửi thiệp thành công! Cảm ơn lời chúc tốt nghiệp của bạn.';
+      submitBtn.textContent = '✓ ĐÃ GỬI THÀNH CÔNG';
+
+      setTimeout(() => {
+        window.location.href = 'wall.html';
+      }, 1500);
     } catch (err) {
-      alert('❌ Lỗi: ' + err.message + '\n\n(Lưu ý: Tính năng gửi online chỉ hoạt động sau khi bạn deploy website lên Cloudflare Pages)');
-    } finally {
-      state.selectedId = prevSelected;
-      render();
+      statusBox.className = 'status-banner error';
+      statusBox.textContent = err.message || 'Có lỗi xảy ra khi gửi thiệp.';
       submitBtn.disabled = false;
-      submitBtn.textContent = '🚀 Gửi Thiệp Tốt Nghiệp';
+      submitBtn.textContent = '✨ GỬI THIỆP TỐT NGHIỆP';
     }
-  }, 'image/png');
-});
+  });
+}
 
-// Khởi chạy lần đầu
-document.fonts.ready.then(() => render());
+// Khởi chạy toàn bộ studio tạo thiệp
+initBgSelector();
+initShapeSelector();
+createPlaceholderPhoto();
+bindEvents();
