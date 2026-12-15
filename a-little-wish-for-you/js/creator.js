@@ -1,4 +1,4 @@
-// Tự động tạo danh sách 19 nền từ assets/frames/nen-1.png đến nen-19.png
+// Tự động tạo danh sách 19 nền từ assets/frames/nền 1.png đến nền 19.png
 const TOTAL_FRAME_BGS = 19;
 const FALLBACK_COLORS = [
   '#FAF5EB', '#E9D8FD', '#FCE7F3', '#E0F2FE', '#FEF3C7',
@@ -7,10 +7,12 @@ const FALLBACK_COLORS = [
 
 const FRAME_BACKGROUNDS = Array.from({ length: TOTAL_FRAME_BGS }, (_, idx) => {
   const num = idx + 1;
+  const fileName = `nền ${num}`;
   return {
     id: `nen-${num}`,
+    fileName,
     label: `Nền ${num}`,
-    src: `assets/frames/nen-${num}.png`,
+    src: encodeURI(`assets/frames/${fileName}.png`),
     fallbackColor: FALLBACK_COLORS[idx % FALLBACK_COLORS.length]
   };
 });
@@ -53,15 +55,18 @@ function initBgSelector() {
     const fallbackDiv = document.createElement('div');
     fallbackDiv.style.cssText = `display:none; width:100%; height:38px; border-radius:4px; background:${bg.fallbackColor};`;
 
-    // Tự động thử đuôi .jpg hoặc .webp nếu file gốc không phải .png
+    // Tự động thử đuôi .jpg, .jpeg hoặc .webp nếu file gốc không phải .png
     let extStep = 0;
     img.onerror = () => {
       extStep++;
       if (extStep === 1) {
-        bg.src = `assets/frames/${bg.id}.jpg`;
+        bg.src = encodeURI(`assets/frames/${bg.fileName}.jpg`);
         img.src = bg.src;
       } else if (extStep === 2) {
-        bg.src = `assets/frames/${bg.id}.webp`;
+        bg.src = encodeURI(`assets/frames/${bg.fileName}.jpeg`);
+        img.src = bg.src;
+      } else if (extStep === 3) {
+        bg.src = encodeURI(`assets/frames/${bg.fileName}.webp`);
         img.src = bg.src;
       } else {
         img.style.display = 'none';
@@ -208,7 +213,7 @@ function renderCanvas() {
   const h = canvas.height;
   ctx.clearRect(0, 0, w, h);
 
-  // 1. Vẽ lớp Nền khung (Nền 1 -> Nền 19)
+  // 1. Vẽ lớp Nền khung (nền 1 -> nền 19)
   if (state.bgImageObj) {
     const imgRatio = state.bgImageObj.width / state.bgImageObj.height;
     const canvasRatio = w / h;
@@ -314,7 +319,6 @@ function bindEvents() {
     renderCanvas();
   });
 
-  // Kéo chuột hoặc chạm tay trên màn hình cảm ứng để căn chỉnh vị trí ảnh
   canvas.style.cursor = 'grab';
   canvas.addEventListener('mousedown', (e) => {
     state.isDragging = true;
@@ -355,7 +359,6 @@ function bindEvents() {
     state.isDragging = false;
   });
 
-  // Cập nhật lời chúc & tên người gửi trực tiếp bên dưới ảnh
   msgInput.addEventListener('input', () => {
     const val = msgInput.value.trim();
     charCount.textContent = `${msgInput.value.length} / 400`;
@@ -369,7 +372,6 @@ function bindEvents() {
       val ? `— TỪ: ${val.toUpperCase()}` : '— TỪ: MỘT NGƯỜI BẠN';
   });
 
-  // Gửi Thiệp lên Cloudflare Worker (/api/wishes)
   document.getElementById('wish-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const statusBox = document.getElementById('form-status');
