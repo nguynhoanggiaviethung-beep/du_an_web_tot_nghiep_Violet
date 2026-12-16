@@ -6,7 +6,7 @@
   <title>A Little Wish for You — Graduation 2026</title>
   <link rel="stylesheet" href="css/tokens.css" />
   <style>
-    /* Dùng trực tiếp ảnh nền vừa xuất làm background toàn màn hình */
+    /* Dùng trực tiếp ảnh nền làm background toàn màn hình */
     body.home-bg {
       background-color: #210F42;
       background-image: url('assets/hero-bg.png');
@@ -21,7 +21,7 @@
       display: none;
     }
 
-    /* Lớp Canvas kim tuyến + sao băng + nốt nhạc động phủ lên nền */
+    /* Lớp Canvas kim tuyến + sao băng + nốt nhạc + bướm bay động phủ lên nền */
     #glitter-canvas {
       position: fixed;
       inset: 0;
@@ -88,7 +88,7 @@
       filter: drop-shadow(0 0 8px rgba(255, 245, 184, 0.9));
     }
 
-    /* Hiệu ứng PHÁT SÁNG RỰC RỠ KHI NHẤP CHUỘT VÀO */
+    /* Hiệu ứng phát sáng khi nhấp chuột vào */
     .desk-icon:active,
     .desk-icon.is-clicked {
       transform: scale(0.94);
@@ -141,7 +141,6 @@
       width: 100%;
       height: 100%;
       object-fit: contain;
-      /* Hòa trộn nền trắng của ảnh vào nền sáng của hộp icon cho tự nhiên */
       mix-blend-mode: multiply;
       transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.22s ease;
     }
@@ -269,7 +268,7 @@
 </head>
 <body class="home-bg">
 
-  <!-- HIỆU ỨNG KIM TUYẾN + MƯA SAO BĂNG + NỐT NHẠC CHUYỂN ĐỘNG -->
+  <!-- HIỆU ỨNG KIM TUYẾN + MƯA SAO BĂNG + NỐT NHẠC + BƯỚM BAY ĐỘNG -->
   <canvas id="glitter-canvas" aria-hidden="true"></canvas>
 
   <!-- BỐ CỤC CHÍNH: SÁT TRÁI LÀ 4 ICON CUSTOM PHÁT SÁNG -->
@@ -374,7 +373,6 @@
   </footer>
 
   <script>
-    // Hiệu ứng phát sáng rực rỡ khi nhấp vào icon trước khi chuyển trang
     function triggerGlowNavigate(e, el, url) {
       e.preventDefault();
       el.classList.add('is-clicked');
@@ -383,7 +381,6 @@
       }, 240);
     }
 
-    // Hiệu ứng phát sáng khi nhấp mở popup Hướng dẫn / Đường đi
     function triggerGlowModal(el, modalId) {
       el.classList.add('is-clicked');
       setTimeout(() => {
@@ -402,7 +399,7 @@
       if (e.target.id === id) closeModal(id);
     }
 
-    // --- HIỆU ỨNG KIM TUYẾN + MƯA SAO BĂNG + NỐT NHẠC CHUYỂN ĐỘNG ---
+    // --- HIỆU ỨNG KIM TUYẾN + MƯA SAO BĂNG + NỐT NHẠC + BƯỚM BAY ĐỘNG ---
     (function initMagicSky() {
       const canvas = document.getElementById('glitter-canvas');
       const ctx = canvas.getContext('2d');
@@ -411,10 +408,16 @@
       const glitters = [];
       const shootingStars = [];
       const musicNotes = [];
+      const butterflies = [];
 
       const glitterColors = ['#FFF9D6', '#FFFFFF', '#F5D0FE', '#E9D5FF', '#FDE68A'];
       const noteSymbols = ['♪', '♫', '♩', '♬', '𝄞'];
       const noteColors = ['#F3E8FF', '#FFF5B8', '#E9D5FF', '#F5D0FE'];
+      const butterflyPalettes = [
+        { outer: '#F5D0FE', inner: '#FFF5B8', edge: '#FDE68A', glow: '#E879F9' },
+        { outer: '#DDD6FE', inner: '#FCE7F3', edge: '#FFF9D6', glow: '#C084FC' },
+        { outer: '#FBCFE8', inner: '#E9D5FF', edge: '#FDE68A', glow: '#F472B6' }
+      ];
 
       function resize() {
         width = canvas.width = window.innerWidth;
@@ -423,6 +426,7 @@
       window.addEventListener('resize', resize);
       resize();
 
+      // 1. Bụi kim tuyến & sao 4 cánh
       function createGlitter() {
         const isStar = Math.random() < 0.24;
         return {
@@ -438,11 +442,12 @@
         };
       }
 
-      const glitterCount = Math.min(90, Math.floor((window.innerWidth * window.innerHeight) / 16000));
+      const glitterCount = Math.min(85, Math.floor((window.innerWidth * window.innerHeight) / 16500));
       for (let i = 0; i < glitterCount; i++) {
         glitters.push(createGlitter());
       }
 
+      // 2. Sao băng 5 cánh tím pastel
       function createShootingStar(initial = false) {
         const angle = (52 + (Math.random() * 6 - 3)) * (Math.PI / 180);
         const speed = 2.4 + Math.random() * 2.2;
@@ -464,10 +469,11 @@
         };
       }
 
-      for (let i = 0; i < 10; i++) {
+      for (let i = 0; i < 9; i++) {
         shootingStars.push(createShootingStar(true));
       }
 
+      // 3. Nốt nhạc bay bổng
       function createMusicNote(initial = false) {
         const symbol = noteSymbols[Math.floor(Math.random() * noteSymbols.length)];
         const isTrebleClef = symbol === '𝄞';
@@ -487,8 +493,31 @@
         };
       }
 
-      for (let i = 0; i < 16; i++) {
+      for (let i = 0; i < 14; i++) {
         musicNotes.push(createMusicNote(true));
+      }
+
+      // 4. Bướm hologram vỗ cánh bay lượn tự nhiên
+      function createButterfly(initial = false) {
+        const goRight = Math.random() < 0.55;
+        return {
+          x: initial ? Math.random() * width : (goRight ? -40 : width + 40),
+          y: height * (0.12 + Math.random() * 0.72),
+          vx: (goRight ? 1 : -1) * (0.45 + Math.random() * 0.55),
+          vyBase: -(0.08 + Math.random() * 0.16),
+          wavePhase: Math.random() * Math.PI * 2,
+          waveFreq: 0.02 + Math.random() * 0.018,
+          waveAmp: 0.45 + Math.random() * 0.55,
+          flapPhase: Math.random() * Math.PI * 2,
+          flapSpeed: 0.14 + Math.random() * 0.07, // Nhịp đập cánh mềm mại
+          size: 11 + Math.random() * 7,
+          palette: butterflyPalettes[Math.floor(Math.random() * butterflyPalettes.length)],
+          alpha: 0.65 + Math.random() * 0.3
+        };
+      }
+
+      for (let i = 0; i < 9; i++) {
+        butterflies.push(createButterfly(true));
       }
 
       function drawFourPointStar(x, y, radius, color, alpha) {
@@ -584,9 +613,67 @@
         ctx.restore();
       }
 
+      // Vẽ bướm 4 cánh phát sáng với hiệu ứng co giãn góc nhìn 3D khi vỗ cánh
+      function drawButterfly(b) {
+        const flapScaleX = 0.28 + 0.72 * Math.abs(Math.cos(b.flapPhase));
+        const tilt = Math.atan2(b.vyCurrent, b.vx) + Math.PI / 2;
+
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.rotate(tilt);
+        ctx.globalAlpha = b.alpha;
+        ctx.shadowColor = b.palette.glow;
+        ctx.shadowBlur = 14;
+
+        // Vẽ cặp cánh trái & phải đối xứng
+        [-1, 1].forEach((side) => {
+          ctx.save();
+          ctx.scale(side * flapScaleX, 1);
+
+          const s = b.size;
+          const wingGrad = ctx.createRadialGradient(s * 0.3, -s * 0.2, s * 0.1, s * 0.6, 0, s * 1.35);
+          wingGrad.addColorStop(0, b.palette.inner);
+          wingGrad.addColorStop(0.65, b.palette.outer);
+          wingGrad.addColorStop(1, 'rgba(255, 255, 255, 0.9)');
+
+          ctx.fillStyle = wingGrad;
+          ctx.strokeStyle = b.palette.edge;
+          ctx.lineWidth = 1.1;
+
+          // Cánh trên lớn
+          ctx.beginPath();
+          ctx.moveTo(0, -s * 0.15);
+          ctx.bezierCurveTo(s * 0.75, -s * 1.15, s * 1.55, -s * 0.65, s * 1.25, s * 0.08);
+          ctx.bezierCurveTo(s * 0.9, s * 0.25, s * 0.35, s * 0.12, 0, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Cánh dưới nhỏ
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.bezierCurveTo(s * 0.65, s * 0.08, s * 1.05, s * 0.55, s * 0.68, s * 0.98);
+          ctx.bezierCurveTo(s * 0.35, s * 1.1, s * 0.1, s * 0.65, 0, s * 0.32);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.restore();
+        });
+
+        // Thân bướm nhỏ ánh vàng kem ở giữa
+        ctx.fillStyle = '#FFF9D6';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 1.3, b.size * 0.42, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
       function animate() {
         ctx.clearRect(0, 0, width, height);
 
+        // Lớp 1: Mưa sao băng tím pastel
         for (let i = 0; i < shootingStars.length; i++) {
           const s = shootingStars[i];
           s.x += s.vx;
@@ -599,6 +686,7 @@
           }
         }
 
+        // Lớp 2: Nốt nhạc bay bổng
         for (let i = 0; i < musicNotes.length; i++) {
           const n = musicNotes[i];
           n.life += 1;
@@ -617,6 +705,24 @@
           }
         }
 
+        // Lớp 3: Đàn bướm hologram vỗ cánh bay lượn
+        for (let i = 0; i < butterflies.length; i++) {
+          const b = butterflies[i];
+          b.wavePhase += b.waveFreq;
+          b.flapPhase += b.flapSpeed;
+          b.vyCurrent = b.vyBase + Math.sin(b.wavePhase) * b.waveAmp;
+
+          b.x += b.vx;
+          b.y += b.vyCurrent;
+
+          drawButterfly(b);
+
+          if (b.x < -60 || b.x > width + 60 || b.y < -60) {
+            butterflies[i] = createButterfly(false);
+          }
+        }
+
+        // Lớp 4: Bụi kim tuyến & sao 4 cánh lấp lánh
         for (let i = 0; i < glitters.length; i++) {
           const p = glitters[i];
           p.x += p.vx;
